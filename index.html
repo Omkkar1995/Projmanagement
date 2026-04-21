@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectCommand — Professional Project Management Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDMincho&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+ /* Light theme palette */
+ --bg:#f4f5f7;
+ --surface:#ffffff;
+ --surface2:#f8f9fb;
+ --border:#dde1e7;
+ --border2:#c8cdd6;
+
+ /* Text */
+ --txt:#1a1d23;
+ --txt2:#4a5568;
+ --txt3:#718096;
+ --dim:#a0aec0;
+
+ /* Accent — deep navy primary */
+ --primary:#1a3557;
+ --primary-lt:#2a4f7c;
+ --primary-bg:#eef2f8;
+
+ /* Semantic */
+ --red:#c0392b; --red-bg:#fdf0ef;
+ --amber:#b7570a; --amber-bg:#fef5ec;
+ --green:#1a6641; --green-bg:#edf7f1;
+ --blue:#1a4e8a; --blue-bg:#edf3fb;
+ --slate:#475569; --slate-bg:#f1f4f8;
+ --violet:#553c8b; --violet-bg:#f3f0fb;
+
+ /* Accents on cards */
+ --accent-gold:#c8860a;
+ --accent-teal:#0f766e;
+ --accent-sky:#1d6fa4;
+ --accent-rose:#b91c3a;
+ --accent-lime:#166534;
+ --accent-amber:#92400e;
+
+ --r4:4px;--r6:6px;--r8:8px;--r12:12px;--r16:16px;
+ --shadow:0 1px 4px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+ --shadow-lg:0 4px 24px rgba(0,0,0,.12),0 12px 48px rgba(0,0,0,.08);
+}
+
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'BIZ UDPGothic',sans-serif;font-size:13.5px;overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:'BIZ UDPGothic',sans-serif;font-weight:700}
+
+/* LAYOUT */
+.app{display:grid;grid-template-rows:52px 1fr;grid-template-columns:216px 1fr;height:100vh}
+
+/* TOPBAR */
+.topbar{
+ grid-column:1/-1;
+ background:var(--primary);
+ display:flex;align-items:center;padding:0 20px;gap:14px;
+ z-index:100;
+ box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.logo{
+ font-family:'BIZ UDPGothic',sans-serif;font-weight:700;
+ font-size:17px;color:#fff;letter-spacing:.2px;white-space:nowrap;
+ display:flex;align-items:center;gap:10px;
+}
+.logo-mark{
+ width:28px;height:28px;background:rgba(255,255,255,.15);
+ border:1px solid rgba(255,255,255,.25);
+ border-radius:var(--r6);display:flex;align-items:center;justify-content:center;
+ font-size:13px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.logo-text span{color:rgba(255,255,255,.55);font-weight:400}
+.topbar-spacer{flex:1}
+.topbar-stat{
+ display:flex;align-items:center;gap:6px;
+ padding:5px 12px;background:rgba(255,255,255,.1);
+ border:1px solid rgba(255,255,255,.12);
+ border-radius:var(--r6);font-size:11.5px;color:rgba(255,255,255,.7);
+ font-family:'BIZ UDPGothic',sans-serif;
+}
+.topbar-stat strong{color:#fff;font-weight:700}
+.btn-topbar{
+ display:flex;align-items:center;gap:6px;padding:7px 14px;
+ border:1px solid rgba(255,255,255,.2);border-radius:var(--r6);
+ font-weight:700;font-size:12px;cursor:pointer;transition:.18s;
+ font-family:'BIZ UDPGothic',sans-serif;letter-spacing:.2px;
+}
+.btn-topbar.sample{background:rgba(255,255,255,.12);color:#fff}
+.btn-topbar.sample:hover{background:rgba(255,255,255,.2)}
+.btn-topbar.export{background:#fff;color:var(--primary)}
+.btn-topbar.export:hover{background:#eef2f8;transform:translateY(-1px)}
+
+/* SIDEBAR */
+.sidebar{
+ background:var(--surface);
+ border-right:1px solid var(--border);
+ overflow-y:auto;padding:16px 10px;
+}
+.nav-section{margin-bottom:18px}
+.nav-label{
+ font-size:10px;font-weight:700;color:var(--dim);
+ text-transform:uppercase;letter-spacing:1.8px;
+ padding:0 8px;margin-bottom:4px;
+}
+.nav-item{
+ display:flex;align-items:center;gap:9px;padding:7px 9px;
+ border-radius:var(--r6);cursor:pointer;color:var(--txt2);
+ font-size:13px;font-weight:400;transition:.13s;
+ margin-bottom:1px;border:none;background:none;width:100%;text-align:left;
+ font-family:'BIZ UDPGothic',sans-serif;
+}
+.nav-item:hover{background:var(--primary-bg);color:var(--primary)}
+.nav-item.active{
+ background:var(--primary-bg);color:var(--primary);
+ font-weight:700;border-left:3px solid var(--primary);padding-left:6px;
+}
+.nav-icon{
+ width:22px;height:22px;border-radius:var(--r4);
+ display:flex;align-items:center;justify-content:center;
+ font-size:11px;font-weight:700;flex-shrink:0;
+ background:var(--surface2);color:var(--txt3);
+}
+.nav-item.active .nav-icon{background:var(--primary);color:#fff}
+.nav-badge{
+ margin-left:auto;background:var(--red);color:#fff;
+ font-size:10px;font-weight:700;padding:1px 6px;
+ border-radius:10px;font-family:'BIZ UDPGothic',monospace;min-width:18px;text-align:center;
+}
+.nav-badge.blue{background:var(--blue)}
+.nav-badge.green{background:var(--green)}
+
+/* MAIN */
+.main{overflow-y:auto;background:var(--bg)}
+.page{display:none;padding:24px 28px;animation:fadeUp .2s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.page-header{
+ display:flex;align-items:flex-start;justify-content:space-between;
+ margin-bottom:22px;flex-wrap:wrap;gap:12px;
+ padding-bottom:18px;border-bottom:1px solid var(--border);
+}
+.page-title{font-size:22px;font-weight:700;color:var(--txt);letter-spacing:-.2px}
+.page-subtitle{color:var(--txt3);font-size:12.5px;margin-top:2px;font-weight:400}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* BUTTONS */
+.btn{
+ display:inline-flex;align-items:center;gap:5px;padding:7px 14px;
+ border:1px solid transparent;border-radius:var(--r6);
+ font-size:12.5px;font-weight:700;cursor:pointer;transition:.18s;
+ font-family:'BIZ UDPGothic',sans-serif;letter-spacing:.1px;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-lt)}
+.btn-ghost{background:var(--surface);color:var(--txt2);border-color:var(--border2)}
+.btn-ghost:hover{color:var(--txt);border-color:var(--border2);background:var(--surface2)}
+.btn-danger{background:var(--red-bg);color:var(--red);border-color:rgba(192,57,43,.25)}
+.btn-danger:hover{background:#fbe8e6}
+.btn-sm{padding:4px 9px;font-size:11.5px}
+.btn-gold{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-gold:hover{background:var(--primary-lt)}
+
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--r12);padding:16px;position:relative;overflow:hidden;
+ box-shadow:var(--shadow);
+}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.gold::before{background:var(--accent-gold)}
+.stat-card.teal::before{background:var(--accent-teal)}
+.stat-card.rose::before{background:var(--accent-rose)}
+.stat-card.lime::before{background:var(--accent-lime)}
+.stat-card.sky::before{background:var(--accent-sky)}
+.stat-card.amber::before{background:var(--accent-amber)}
+.stat-label{font-size:10.5px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px}
+.stat-value{font-family:'BIZ UDPGothic',sans-serif;font-size:26px;font-weight:700;color:var(--txt);line-height:1}
+.stat-sub{font-size:11px;color:var(--dim);margin-top:4px}
+
+/* CARDS */
+.card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--r12);margin-bottom:16px;
+ box-shadow:var(--shadow);
+}
+.card-header{
+ padding:13px 16px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ background:var(--surface2);border-radius:var(--r12) var(--r12) 0 0;
+}
+.card-title{font-size:13px;font-weight:700;color:var(--txt)}
+.card-body{padding:16px}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+th{
+ padding:9px 13px;text-align:left;
+ font-size:10.5px;font-weight:700;color:var(--txt3);
+ text-transform:uppercase;letter-spacing:.8px;
+ border-bottom:2px solid var(--border);white-space:nowrap;
+}
+td{
+ padding:10px 13px;border-bottom:1px solid var(--border);
+ color:var(--txt2);font-size:13px;vertical-align:middle;
+}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--primary-bg)}
+
+/* BADGES */
+.badge{
+ display:inline-flex;align-items:center;gap:3px;padding:2px 8px;
+ border-radius:var(--r4);font-size:11px;font-weight:700;white-space:nowrap;
+ border:1px solid transparent;
+}
+.badge-red{background:var(--red-bg);color:var(--red);border-color:rgba(192,57,43,.2)}
+.badge-green{background:var(--green-bg);color:var(--green);border-color:rgba(26,102,65,.2)}
+.badge-yellow{background:var(--amber-bg);color:var(--accent-amber);border-color:rgba(183,87,10,.2)}
+.badge-blue{background:var(--blue-bg);color:var(--blue);border-color:rgba(26,78,138,.2)}
+.badge-teal{background:#edf7f7;color:var(--accent-teal);border-color:rgba(15,118,110,.2)}
+.badge-gray{background:var(--slate-bg);color:var(--slate);border-color:rgba(71,85,105,.2)}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.form-full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{
+ font-size:11px;font-weight:700;color:var(--txt3);
+ text-transform:uppercase;letter-spacing:.5px;
+}
+.field input,.field select,.field textarea{
+ background:var(--surface);border:1px solid var(--border2);
+ border-radius:var(--r6);padding:8px 11px;
+ color:var(--txt);font-size:13px;font-family:'BIZ UDPGothic',sans-serif;
+ transition:.18s;width:100%;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+ outline:none;border-color:var(--primary);
+ box-shadow:0 0 0 3px rgba(26,53,87,.1);
+}
+.field textarea{resize:vertical;min-height:80px}
+
+/* MODAL */
+.overlay{
+ position:fixed;inset:0;background:rgba(15,20,30,.45);
+ z-index:200;display:none;align-items:center;justify-content:center;
+ padding:20px;backdrop-filter:blur(3px);
+}
+.overlay.open{display:flex}
+.modal{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--r16);width:100%;max-width:580px;
+ max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);
+ animation:modalIn .18s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.modal-header{
+ padding:18px 20px 14px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ background:var(--surface2);border-radius:var(--r16) var(--r16) 0 0;
+}
+.modal-title{font-size:15px;font-weight:700;color:var(--txt)}
+.modal-close{
+ background:none;border:none;color:var(--dim);
+ font-size:20px;cursor:pointer;padding:2px 6px;
+ border-radius:var(--r4);line-height:1;transition:.13s;
+}
+.modal-close:hover{color:var(--txt);background:var(--border)}
+.modal-body{padding:20px}
+.modal-footer{
+ padding:12px 20px;border-top:1px solid var(--border);
+ display:flex;justify-content:flex-end;gap:8px;
+ background:var(--surface2);border-radius:0 0 var(--r16) var(--r16);
+}
+
+/* GANTT */
+.gantt-row{display:flex;align-items:center;gap:0;height:34px;margin-bottom:3px}
+.gantt-label-col{
+ width:165px;min-width:165px;font-size:12px;font-weight:700;
+ color:var(--txt2);overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;padding-right:10px;
+}
+.gantt-track{
+ flex:1;height:24px;background:var(--surface2);
+ border:1px solid var(--border);border-radius:var(--r4);
+ position:relative;overflow:hidden;
+}
+.gantt-bar{
+ position:absolute;height:100%;border-radius:3px;
+ display:flex;align-items:center;padding:0 7px;
+ font-size:10.5px;font-weight:700;white-space:nowrap;
+ overflow:hidden;transition:.3s;cursor:pointer;
+}
+.gantt-bar:hover{filter:brightness(.93)}
+.gantt-bar.critical{background:var(--accent-rose);color:#fff}
+.gantt-bar.normal{background:var(--primary);color:#fff}
+.gantt-days{display:flex;flex:1;margin-left:165px;margin-bottom:5px}
+.gantt-day{flex:1;text-align:center;font-size:10px;color:var(--dim)}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+.kanban-col{
+ background:var(--surface2);border:1px solid var(--border);
+ border-radius:var(--r12);padding:12px;
+}
+.kanban-col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kanban-col-title{font-weight:700;font-size:12.5px;color:var(--txt)}
+.kanban-count{
+ background:var(--surface);color:var(--txt3);border:1px solid var(--border);
+ font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px;
+}
+.kanban-card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--r8);padding:11px;margin-bottom:7px;
+ cursor:pointer;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.kanban-card:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:var(--shadow)}
+.kanban-card-title{font-size:12.5px;font-weight:700;color:var(--txt);margin-bottom:6px}
+.kanban-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.avatar{
+ width:22px;height:22px;border-radius:50%;
+ display:inline-flex;align-items:center;justify-content:center;
+ font-size:9.5px;font-weight:700;color:#fff;flex-shrink:0;
+}
+
+/* RISK MATRIX */
+.risk-cell{height:38px;border-radius:var(--r4);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700}
+.risk-low{background:var(--green-bg);color:var(--green);border:1px solid rgba(26,102,65,.15)}
+.risk-med{background:var(--amber-bg);color:var(--accent-amber);border:1px solid rgba(183,87,10,.15)}
+.risk-high{background:var(--red-bg);color:var(--red);border:1px solid rgba(192,57,43,.15)}
+
+/* PROGRESS */
+.progress-bar-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:20px;height:8px;overflow:hidden}
+.progress-bar{height:100%;border-radius:20px;transition:.5s ease}
+.progress-bar.green{background:var(--green)}
+.progress-bar.gold{background:var(--accent-gold)}
+.progress-bar.rose{background:var(--accent-rose)}
+.progress-bar.teal{background:var(--accent-teal)}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:26px}
+.timeline::before{content:'';position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:18px}
+.tl-dot{position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;border:2px solid var(--surface);z-index:1}
+.tl-content{background:var(--surface);border:1px solid var(--border);border-radius:var(--r8);padding:11px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.tl-title{font-weight:700;font-size:13px;color:var(--txt);margin-bottom:2px}
+.tl-meta{font-size:11px;color:var(--dim)}
+
+/* CHART CONTAINERS */
+.chart-wrap{position:relative;height:230px}
+
+/* DRILLDOWN */
+.kpi-card{cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(26,53,87,.14);border-color:var(--primary)}
+.kpi-hint{font-size:10px;color:var(--primary);opacity:.55;margin-left:3px;font-weight:400}
+.drill-modal{max-width:780px}
+.drill-section{margin-bottom:18px}
+.drill-section-title{
+ font-size:10.5px;font-weight:700;color:var(--txt3);
+ text-transform:uppercase;letter-spacing:1px;
+ margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid var(--border);
+}
+.drill-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--border)}
+.drill-row:last-child{border-bottom:none}
+.drill-bar-wrap{flex:1;height:9px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.drill-bar{height:100%;border-radius:9px;transition:width .5s ease}
+.drill-label{width:175px;font-size:13px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drill-val{width:88px;text-align:right;font-size:12px;color:var(--txt);font-weight:700;white-space:nowrap}
+.drill-badge-col{width:78px;text-align:right}
+.summary-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.summary-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r8);padding:12px;text-align:center}
+.summary-box-val{font-size:22px;font-weight:700;color:var(--txt)}
+.summary-box-label{font-size:10.5px;color:var(--dim);margin-top:2px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--dim)}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:7px}
+.toast{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--r8);padding:10px 14px;font-size:12.5px;
+ color:var(--txt);box-shadow:var(--shadow-lg);
+ animation:toastIn .25s ease;display:flex;align-items:center;
+ gap:8px;max-width:300px;
+}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:36px;color:var(--dim)}
+.empty-icon{font-size:32px;margin-bottom:8px;opacity:.4;font-style:normal}
+.empty h4{font-size:14px;color:var(--txt3);margin-bottom:4px}
+.empty p{font-size:12px}
+
+/* STATUS DOTS */
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}
+.dot-green{background:var(--green)}
+.dot-yellow{background:var(--accent-gold)}
+.dot-red{background:var(--red)}
+.dot-blue{background:var(--blue)}
+.dot-gray{background:var(--dim)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+ .app{grid-template-columns:1fr}
+ .sidebar{display:none}
+ .kanban{grid-template-columns:1fr 1fr}
+}
+
+/* LANG/CURRENCY SWITCHER */
+.lang-switcher{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:var(--r6);padding:3px;margin-right:4px}
+.lang-btn{padding:4px 10px;border:none;border-radius:4px;font-size:11.5px;font-weight:700;cursor:pointer;transition:.15s;background:transparent;color:rgba(255,255,255,.65);font-family:'BIZ UDPGothic',sans-serif;letter-spacing:.2px}
+.lang-btn.active{background:#fff;color:var(--primary)}
+.lang-btn:hover:not(.active){background:rgba(255,255,255,.15);color:#fff}
+
+</style>
+</head>
+<body>
+<div class="app"><!-- TOPBAR -->
+<header class="topbar"><div class="logo"><div class="logo-mark">PC</div><div class="logo-text">ProjectCommand <span>Suite</span></div></div><div class="topbar-spacer"></div><div class="lang-switcher"><button class="lang-btn active" id="btn-en" onclick="setLocale('en')">EN / $</button><button class="lang-btn" id="btn-ja" onclick="setLocale('ja')">JA / ¥</button></div><div class="topbar-stat"><span id="tb-lbl-tasks">Tasks</span> <strong id="tb-tasks">0</strong></div><div class="topbar-stat"><span id="tb-lbl-risks">Risks</span> <strong id="tb-risks">0</strong></div><div class="topbar-stat"><span id="tb-lbl-budget">Budget</span> <strong id="tb-budget">$0</strong></div><button class="btn-topbar sample" id="btn-sample" onclick="loadSampleData()">Load Sample Data</button><button class="btn-topbar export" id="btn-export" onclick="exportReport()">Export Report</button>
+</header><!-- SIDEBAR -->
+<nav class="sidebar"><div class="nav-section"><div class="nav-label">Overview</div><button class="nav-item active" onclick="nav('dashboard')"><span class="nav-icon">DB</span>Dashboard</button></div><div class="sidebar-divider"></div><div class="nav-section"><div class="nav-label">Planning</div><button class="nav-item" onclick="nav('tasks')"><span class="nav-icon">TK</span>Tasks <span class="nav-badge blue" id="nb-tasks">0</span></button><button class="nav-item" onclick="nav('schedule')"><span class="nav-icon">CP</span>Schedule (CPM)</button><button class="nav-item" onclick="nav('gantt')"><span class="nav-icon">GT</span>Gantt Chart</button></div><div class="sidebar-divider"></div><div class="nav-section"><div class="nav-label">Team</div><button class="nav-item" onclick="nav('team')"><span class="nav-icon">TM</span>Team Members</button><button class="nav-item" onclick="nav('stakeholders')"><span class="nav-icon">SH</span>Stakeholders</button></div><div class="sidebar-divider"></div><div class="nav-section"><div class="nav-label">Control</div><button class="nav-item" onclick="nav('risks')"><span class="nav-icon">RK</span>Risks <span class="nav-badge" id="nb-risks">0</span></button><button class="nav-item" onclick="nav('issues')"><span class="nav-icon">IS</span>Issues / Changes <span class="nav-badge" id="nb-issues">0</span></button><button class="nav-item" onclick="nav('budget')"><span class="nav-icon">BG</span>Budget</button></div><div class="sidebar-divider"></div><div class="nav-section"><div class="nav-label">Communications</div><button class="nav-item" onclick="nav('meetings')"><span class="nav-icon">MT</span>Meetings</button><button class="nav-item" onclick="nav('documents')"><span class="nav-icon">DC</span>Documents</button><button class="nav-item" onclick="nav('status')"><span class="nav-icon">SR</span>Status Reports</button></div>
+</nav><!-- PAGES -->
+<main class="main"><!-- DASHBOARD -->
+<div class="page active" id="page-dashboard"><div class="page-header"><div><div class="page-title">Dashboard</div><div class="page-subtitle">Project overview at a glance</div></div><div class="page-actions"><input style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r8);padding:8px 12px;color:var(--txt);font-size:13px;width:200px" placeholder="Project name…" id="proj-name" oninput="updateTopbar()"></div></div><div class="stat-grid"><div class="stat-card gold kpi-card" onclick="drilldown('all-tasks')" title="Click to see all tasks"><div class="stat-label">Total Tasks <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-tasks">0</div><div class="stat-sub">across all phases</div></div><div class="stat-card lime kpi-card" onclick="drilldown('done-tasks')" title="Click to see completed tasks"><div class="stat-label">Completed <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-done">0</div><div class="stat-sub" id="d-done-pct">0% done</div></div><div class="stat-card rose kpi-card" onclick="drilldown('open-risks')" title="Click to see open risks"><div class="stat-label">Open Risks <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-risks">0</div><div class="stat-sub" id="d-risks-high">0 high priority</div></div><div class="stat-card sky kpi-card" onclick="drilldown('budget-detail')" title="Click to see budget breakdown"><div class="stat-label">Budget Used <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-budget-pct">0%</div><div class="stat-sub" id="d-budget-used">$0 of $0</div></div><div class="stat-card teal kpi-card" onclick="drilldown('team-tasks')" title="Click to see tasks by member"><div class="stat-label">Team Size <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-team">0</div><div class="stat-sub">members assigned</div></div><div class="stat-card amber kpi-card" onclick="drilldown('open-issues')" title="Click to see open issues"><div class="stat-label">Open Issues <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-issues">0</div><div class="stat-sub" id="d-issues-crit">0 critical</div></div></div><div class="grid-2"><div class="card kpi-card" onclick="drilldown('task-status-chart')" title="Click to drill into task statuses"><div class="card-header"><span class="card-title"> Task Progress</span><span style="font-size:11px;color:var(--primary)">View details ↗</span></div><div class="card-body"><div class="chart-wrap"><canvas id="taskChart"></canvas></div></div></div><div class="card kpi-card" onclick="drilldown('budget-detail')" title="Click to see spend breakdown"><div class="card-header"><span class="card-title"> Budget Breakdown</span><span style="font-size:11px;color:var(--primary)">View details ↗</span></div><div class="card-body"><div class="chart-wrap"><canvas id="budgetChart"></canvas></div></div></div></div><div class="grid-2"><div class="card kpi-card" onclick="drilldown('open-risks')" title="Click to see all risks"><div class="card-header"><span class="card-title"> Top Risks</span><span style="font-size:11px;color:var(--primary)">View details ↗</span></div><div class="card-body" id="dash-risks-list"><div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><p>No risks logged</p></div></div></div><div class="card kpi-card" onclick="drilldown('open-issues')" title="Click to see all issues"><div class="card-header"><span class="card-title"> Recent Issues</span><span style="font-size:11px;color:var(--primary)">View details ↗</span></div><div class="card-body" id="dash-issues-list"><div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><p>No open issues</p></div></div></div></div>
+</div><!-- TASKS -->
+<div class="page" id="page-tasks"><div class="page-header"><div><div class="page-title">Tasks</div><div class="page-subtitle">Manage and assign work items</div></div><button class="btn btn-primary" onclick="openModal('modal-task')"> Add Task</button></div><div class="kanban" id="kanban-board"></div>
+</div><!-- SCHEDULE -->
+<div class="page" id="page-schedule"><div class="page-header"><div><div class="page-title">Schedule (CPM)</div><div class="page-subtitle">Critical Path Method analysis</div></div><button class="btn btn-primary" onclick="openModal('modal-activity')"> Add Activity</button></div><div class="stat-grid" id="cpm-stats"><div class="stat-card teal"><div class="stat-label">Project Duration</div><div class="stat-value" id="cpm-duration">0</div><div class="stat-sub">days</div></div><div class="stat-card rose"><div class="stat-label">Critical Activities</div><div class="stat-value" id="cpm-critical">0</div><div class="stat-sub">zero float</div></div><div class="stat-card gold"><div class="stat-label">Total Activities</div><div class="stat-value" id="cpm-total">0</div><div class="stat-sub">in network</div></div><div class="stat-card lime"><div class="stat-label">Max Float</div><div class="stat-value" id="cpm-float">0</div><div class="stat-sub">days slack</div></div></div><div class="card"><div class="card-header"><span class="card-title">Activity Schedule</span></div><div class="card-body tbl-wrap"><table><thead><tr><th>Activity</th><th>Duration</th><th>Predecessor</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Float</th><th>Status</th><th></th></tr></thead><tbody id="sched-body"></tbody></table></div></div>
+</div><!-- GANTT -->
+<div class="page" id="page-gantt"><div class="page-header"><div><div class="page-title">Gantt Chart</div><div class="page-subtitle">Visual project timeline</div></div></div><div class="card"><div class="card-body" id="gantt-content"><div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><h4>No activities yet</h4><p>Add activities in Schedule (CPM) to see Gantt</p></div></div></div>
+</div><!-- TEAM -->
+<div class="page" id="page-team"><div class="page-header"><div><div class="page-title">Team Members</div><div class="page-subtitle">Manage project team</div></div><button class="btn btn-primary" onclick="openModal('modal-member')"> Add Member</button></div><div class="grid-3" id="team-grid"></div>
+</div><!-- STAKEHOLDERS -->
+<div class="page" id="page-stakeholders"><div class="page-header"><div><div class="page-title">Stakeholder Register</div><div class="page-subtitle">Track stakeholder influence and engagement</div></div><button class="btn btn-primary" onclick="openModal('modal-stakeholder')"> Add Stakeholder</button></div><div class="card"><div class="card-body tbl-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Influence</th><th>Interest</th><th>Engagement</th><th>Strategy</th><th></th></tr></thead><tbody id="sh-body"></tbody></table></div></div>
+</div><!-- RISKS -->
+<div class="page" id="page-risks"><div class="page-header"><div><div class="page-title">Risk Register</div><div class="page-subtitle">Identify, assess, and mitigate risks</div></div><button class="btn btn-primary" onclick="openModal('modal-risk')"> Add Risk</button></div><div class="grid-2"><div class="card"><div class="card-header"><span class="card-title">Risk Summary</span></div><div class="card-body"><div class="chart-wrap"><canvas id="riskChart"></canvas></div></div></div><div class="card"><div class="card-header"><span class="card-title">Risk Matrix (Probability × Impact)</span></div><div class="card-body" id="risk-matrix-wrap"></div></div></div><div class="card"><div class="card-body tbl-wrap"><table><thead><tr><th>ID</th><th>Risk</th><th>Category</th><th>Probability</th><th>Impact</th><th>Score</th><th>Status</th><th>Owner</th><th>Mitigation</th><th></th></tr></thead><tbody id="risk-body"></tbody></table></div></div>
+</div><!-- ISSUES -->
+<div class="page" id="page-issues"><div class="page-header"><div><div class="page-title">Issues & Change Log</div><div class="page-subtitle">Track issues and change requests</div></div><div class="page-actions"><button class="btn btn-ghost" onclick="openModal('modal-issue','issue')"> Issue</button><button class="btn btn-primary" onclick="openModal('modal-issue','change')"> Change Request</button></div></div><div class="card"><div class="card-body tbl-wrap"><table><thead><tr><th>ID</th><th>Type</th><th>Title</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Date</th><th></th></tr></thead><tbody id="issue-body"></tbody></table></div></div>
+</div><!-- BUDGET -->
+<div class="page" id="page-budget"><div class="page-header"><div><div class="page-title">Budget & Cost Tracking</div><div class="page-subtitle">Monitor project spend</div></div><button class="btn btn-primary" onclick="openModal('modal-budget')"> Add Cost Item</button></div><div class="stat-grid"><div class="stat-card gold"><div class="stat-label">Total Budget</div><div class="stat-value" id="bud-total">$0</div></div><div class="stat-card rose"><div class="stat-label">Actual Spend</div><div class="stat-value" id="bud-spent">$0</div></div><div class="stat-card lime"><div class="stat-label">Remaining</div><div class="stat-value" id="bud-remain">$0</div></div><div class="stat-card sky"><div class="stat-label">% Used</div><div class="stat-value" id="bud-pct">0%</div></div></div><div class="grid-2"><div class="card"><div class="card-header"><span class="card-title">Set Total Budget</span></div><div class="card-body" style="display:flex;gap:10px;align-items:center"><input type="number" id="total-budget-input" placeholder="Enter total budget..." style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r6);padding:8px 11px;color:var(--txt);font-size:13px;flex:1;font-family:'BIZ UDPGothic',sans-serif"><button class="btn btn-gold" onclick="setBudget()">Set Budget</button></div></div><div class="card"><div class="card-header"><span class="card-title">Spend by Category</span></div><div class="card-body"><div class="chart-wrap"><canvas id="spendChart"></canvas></div></div></div></div><div class="card"><div class="card-body tbl-wrap"><table><thead><tr><th>Category</th><th>Description</th><th>Planned</th><th>Actual</th><th>Variance</th><th>Date</th><th></th></tr></thead><tbody id="budget-body"></tbody></table></div></div>
+</div><!-- MEETINGS -->
+<div class="page" id="page-meetings"><div class="page-header"><div><div class="page-title">Meeting Notes & Actions</div><div class="page-subtitle">Track meetings and follow-ups</div></div><button class="btn btn-primary" onclick="openModal('modal-meeting')"> New Meeting</button></div><div id="meetings-list"></div>
+</div><!-- DOCUMENTS -->
+<div class="page" id="page-documents"><div class="page-header"><div><div class="page-title">Documents</div><div class="page-subtitle">Project document repository</div></div><button class="btn btn-primary" onclick="openModal('modal-doc')"> Add Document</button></div><div class="grid-3" id="docs-grid"></div>
+</div><!-- STATUS REPORTS -->
+<div class="page" id="page-status"><div class="page-header"><div><div class="page-title">Status Reports</div><div class="page-subtitle">Generate and view project health reports</div></div><button class="btn btn-primary" onclick="generateReport()"> Generate Report</button></div><div id="status-reports-list"></div>
+</div></main><!-- /main -->
+</div><!-- /app --><!-- MODALS --><!-- Task Modal -->
+<div class="overlay" id="modal-task"><div class="modal"><div class="modal-header"><span class="modal-title">Add Task</span><button class="modal-close" onclick="closeModal('modal-task')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field form-full"><label>Task Title</label><input id="t-title" placeholder="Task title…"></div><div class="field"><label>Assignee</label><select id="t-assignee"><option value="">Unassigned</option></select></div><div class="field"><label>Priority</label><select id="t-priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select></div><div class="field"><label>Status</label><select id="t-status"><option value="todo">To Do</option><option value="inprogress">In Progress</option><option value="review">In Review</option><option value="done">Done</option></select></div><div class="field"><label>Due Date</label><input type="date" id="t-due"></div><div class="field"><label>Category</label><input id="t-cat" placeholder="e.g. Design, Dev…"></div><div class="field form-full"><label>Description</label><textarea id="t-desc" placeholder="Task details…"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-task')">Cancel</button><button class="btn btn-primary" onclick="addTask()">Add Task</button></div></div>
+</div><!-- Activity Modal -->
+<div class="overlay" id="modal-activity"><div class="modal"><div class="modal-header"><span class="modal-title">Add CPM Activity</span><button class="modal-close" onclick="closeModal('modal-activity')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field form-full"><label>Activity Name</label><input id="a-name" placeholder="e.g. Design Phase"></div><div class="field"><label>Duration (days)</label><input type="number" id="a-dur" min="1" placeholder="5"></div><div class="field"><label>Predecessor</label><select id="a-pred"><option value="">None (Start)</option></select></div><div class="field"><label>Assigned To</label><select id="a-assign"><option value="">Unassigned</option></select></div><div class="field form-full"><label>Notes</label><textarea id="a-notes" placeholder="Activity notes…" style="min-height:60px"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-activity')">Cancel</button><button class="btn btn-primary" onclick="addActivity()">Add Activity</button></div></div>
+</div><!-- Member Modal -->
+<div class="overlay" id="modal-member"><div class="modal"><div class="modal-header"><span class="modal-title">Add Team Member</span><button class="modal-close" onclick="closeModal('modal-member')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field"><label>Full Name</label><input id="m-name" placeholder="Jane Doe"></div><div class="field"><label>Role</label><input id="m-role" placeholder="e.g. Developer"></div><div class="field"><label>Email</label><input id="m-email" type="email" placeholder="jane@example.com"></div><div class="field"><label>Availability (%)</label><input type="number" id="m-avail" min="0" max="100" placeholder="100"></div><div class="field form-full"><label>Skills</label><input id="m-skills" placeholder="e.g. React, PM, Testing"></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-member')">Cancel</button><button class="btn btn-primary" onclick="addMember()">Add Member</button></div></div>
+</div><!-- Stakeholder Modal -->
+<div class="overlay" id="modal-stakeholder"><div class="modal"><div class="modal-header"><span class="modal-title">Add Stakeholder</span><button class="modal-close" onclick="closeModal('modal-stakeholder')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field"><label>Name</label><input id="sh-name" placeholder="Stakeholder name"></div><div class="field"><label>Organization/Role</label><input id="sh-role" placeholder="CEO, Client…"></div><div class="field"><label>Influence</label><select id="sh-inf"><option>Low</option><option>Medium</option><option>High</option></select></div><div class="field"><label>Interest</label><select id="sh-int"><option>Low</option><option>Medium</option><option>High</option></select></div><div class="field"><label>Engagement</label><select id="sh-eng"><option>Unaware</option><option>Resistant</option><option>Neutral</option><option>Supportive</option><option>Leading</option></select></div><div class="field form-full"><label>Engagement Strategy</label><textarea id="sh-strat" placeholder="How to manage this stakeholder…" style="min-height:60px"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-stakeholder')">Cancel</button><button class="btn btn-primary" onclick="addStakeholder()">Add Stakeholder</button></div></div>
+</div><!-- Risk Modal -->
+<div class="overlay" id="modal-risk"><div class="modal"><div class="modal-header"><span class="modal-title">Add Risk</span><button class="modal-close" onclick="closeModal('modal-risk')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field form-full"><label>Risk Title</label><input id="r-title" placeholder="Describe the risk…"></div><div class="field"><label>Category</label><select id="r-cat"><option>Technical</option><option>Schedule</option><option>Budget</option><option>Resource</option><option>External</option><option>Scope</option></select></div><div class="field"><label>Probability (1-5)</label><input type="number" id="r-prob" min="1" max="5" placeholder="3"></div><div class="field"><label>Impact (1-5)</label><input type="number" id="r-imp" min="1" max="5" placeholder="3"></div><div class="field"><label>Owner</label><select id="r-owner"><option value="">Unassigned</option></select></div><div class="field"><label>Status</label><select id="r-status"><option>Open</option><option>Monitoring</option><option>Mitigated</option><option>Closed</option></select></div><div class="field form-full"><label>Mitigation Plan</label><textarea id="r-mit" placeholder="How will you mitigate this risk?"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-risk')">Cancel</button><button class="btn btn-primary" onclick="addRisk()">Add Risk</button></div></div>
+</div><!-- Issue Modal -->
+<div class="overlay" id="modal-issue"><div class="modal"><div class="modal-header"><span class="modal-title" id="issue-modal-title">Add Issue</span><button class="modal-close" onclick="closeModal('modal-issue')">×</button></div><div class="modal-body"><input type="hidden" id="i-type" value="issue"><div class="form-grid"><div class="field form-full"><label>Title</label><input id="i-title" placeholder="Issue/change title…"></div><div class="field"><label>Priority</label><select id="i-pri"><option>Low</option><option>Medium</option><option selected>High</option><option>Critical</option></select></div><div class="field"><label>Status</label><select id="i-status"><option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select></div><div class="field"><label>Assignee</label><select id="i-assign"><option value="">Unassigned</option></select></div><div class="field form-full"><label>Description</label><textarea id="i-desc" placeholder="Detailed description…"></textarea></div><div class="field"><label>Impact</label><select id="i-impact"><option>Low</option><option>Medium</option><option>High</option></select></div><div class="field"><label>Date Raised</label><input type="date" id="i-date"></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-issue')">Cancel</button><button class="btn btn-primary" onclick="addIssue()">Add</button></div></div>
+</div><!-- Budget Modal -->
+<div class="overlay" id="modal-budget"><div class="modal"><div class="modal-header"><span class="modal-title">Add Cost Item</span><button class="modal-close" onclick="closeModal('modal-budget')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field"><label>Category</label><select id="b-cat"><option>Labour</option><option>Equipment</option><option>Materials</option><option>Travel</option><option>Software</option><option>Consultancy</option><option>Other</option></select></div><div class="field"><label>Description</label><input id="b-desc" placeholder="Line item description"></div><div class="field"><label>Planned ($)</label><input type="number" id="b-planned" placeholder="0"></div><div class="field"><label>Actual ($)</label><input type="number" id="b-actual" placeholder="0"></div><div class="field"><label>Date</label><input type="date" id="b-date"></div><div class="field"><label>Notes</label><input id="b-notes" placeholder="Optional notes"></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-budget')">Cancel</button><button class="btn btn-primary" onclick="addBudgetItem()">Add Cost Item</button></div></div>
+</div><!-- Meeting Modal -->
+<div class="overlay" id="modal-meeting"><div class="modal"><div class="modal-header"><span class="modal-title">New Meeting</span><button class="modal-close" onclick="closeModal('modal-meeting')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field form-full"><label>Meeting Title</label><input id="mt-title" placeholder="e.g. Sprint Review"></div><div class="field"><label>Date</label><input type="date" id="mt-date"></div><div class="field"><label>Type</label><select id="mt-type"><option>Status Update</option><option>Planning</option><option>Review</option><option>Retrospective</option><option>Kickoff</option><option>Other</option></select></div><div class="field form-full"><label>Attendees</label><input id="mt-attend" placeholder="Names separated by commas"></div><div class="field form-full"><label>Notes / Minutes</label><textarea id="mt-notes" style="min-height:100px" placeholder="Meeting notes…"></textarea></div><div class="field form-full"><label>Action Items (one per line)</label><textarea id="mt-actions" style="min-height:80px" placeholder="• Complete design by Friday&#10;• Send report to client"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-meeting')">Cancel</button><button class="btn btn-primary" onclick="addMeeting()">Save Meeting</button></div></div>
+</div><!-- Document Modal -->
+<div class="overlay" id="modal-doc"><div class="modal"><div class="modal-header"><span class="modal-title">Add Document</span><button class="modal-close" onclick="closeModal('modal-doc')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field form-full"><label>Document Title</label><input id="doc-title" placeholder="Document name"></div><div class="field"><label>Type</label><select id="doc-type"><option>Plan</option><option>Report</option><option>Specification</option><option>Design</option><option>Contract</option><option>Other</option></select></div><div class="field"><label>Version</label><input id="doc-ver" placeholder="v1.0"></div><div class="field"><label>Author</label><select id="doc-author"><option value="">Select…</option></select></div><div class="field"><label>Date</label><input type="date" id="doc-date"></div><div class="field"><label>Status</label><select id="doc-status"><option>Draft</option><option>In Review</option><option>Approved</option><option>Archived</option></select></div><div class="field form-full"><label>Description / Link</label><textarea id="doc-desc" placeholder="Short description or file link…" style="min-height:60px"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-doc')">Cancel</button><button class="btn btn-primary" onclick="addDocument()">Add Document</button></div></div>
+</div><!-- Drill-Down Modal -->
+<div class="overlay" id="modal-drilldown"><div class="modal drill-modal"><div class="modal-header"><span class="modal-title" id="dd-title">Details</span><button class="modal-close" onclick="closeModal('modal-drilldown')">×</button></div><div class="modal-body" id="dd-body"></div></div>
+</div><!-- Toast Container -->
+<div class="toast-container" id="toasts"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+ /* Light theme palette */
+ --bg:#f4f5f7;
+ --surface:#ffffff;
+ --surface2:#f8f9fb;
+ --border:#dde1e7;
+ --border2:#c8cdd6;
+
+ /* Text */
+ --txt:#1a1d23;
+ --txt2:#4a5568;
+ --txt3:#718096;
+ --dim:#a0aec0;
+
+ /* Accent — deep navy primary */
+ --primary:#1a3557;
+ --primary-lt:#2a4f7c;
+ --primary-bg:#eef2f8;
+
+ /* Semantic */
+ --red:#c0392b; --red-bg:#fdf0ef;
+ --amber:#b7570a; --amber-bg:#fef5ec;
+ --green:#1a6641; --green-bg:#edf7f1;
+ --blue:#1a4e8a; --blue-bg:#edf3fb;
+ --slate:#475569; --slate-bg:#f1f4f8;
+ --violet:#553c8b; --violet-bg:#f3f0fb;
+
+ /* Accents on cards */
+ --accent-gold:#c8860a;
+ --accent-teal:#0f766e;
+ --accent-sky:#1d6fa4;
+ --accent-rose:#b91c3a;
+ --accent-lime:#166534;
+ --accent-amber:#92400e;
+
+ --r4:4px;--r6:6px;--r8:8px;--r12:12px;--r16:16px;
+ --shadow:0 1px 4px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+ --shadow-lg:0 4px 24px rgba(0,0,0,.12),0 12px 48px rgba(0,0,0,.08);
+}
+
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'BIZ UDPGothic',sans-serif;font-size:13.5px;overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:'BIZ UDPGothic',sans-serif;font-weight:700}
+
+/* LAYOUT */
+.app{display:grid;grid-template-rows:52px 1fr;grid-template-columns:216px 1fr;height:100vh}
+
+/* TOPBAR */
+.topbar{
+ grid-column:1/-1;
+ background:var(--primary);
+ display:flex;align-items:center;padding:0 20px;gap:14px;
+ z-index:100;
+ box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.logo{
+ font-family:'BIZ UDPGothic',sans-serif;font-weight:700;
+ font-size:17px;color:#fff;letter-spacing:.2px;white-space:nowrap;
+ display:flex;align-items:center;gap:10px;
+}
+.logo-mark{
+ width:28px;height:28px;background:rgba(255,255,255,.15);
+ border:1px solid rgba(255,255,255,.25);
+ border-radius:var(--r6);display:flex;align-items:center;justify-content:center;
+ font-size:13px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.logo-text span{color:rgba(255,255,255,.55);font-weight:400}
+.topbar-spacer{flex:1}
+.topbar-stat{
+ display:flex;align-items:center;gap:6px;
+ padding:5px 12px;background:rgba(255,255,255,.1);
+ border:1px solid rgba(255,255,255,.12);
+ border-radius:var(--r6);font-size:11.5px;color:rgba(255,255,255,.7);
+ font-family:'BIZ UDPGothic',sans-serif;
+}
+.topbar-stat strong{color:#fff;font-weight:700}
+.btn-topbar{
+ display:flex;align-items:center;gap:6px;padding:7px 14px;
+ border:1px solid rgba(255,255,255,.2);border-radius:var(--r6);
+ font-weight:700;font-size:12px;cursor:pointer;transition:.18s;
+ font-family:'BIZ UDPGothic',sans-serif;letter-spacing:.2px;
+}
+.btn-topbar.sample{background:rgba(255,255,255,.12);color:#fff}
+.btn-topbar.sample:hover{background:rgba(255,255,255,.2)}
+.btn-topbar.export{background:#fff;color:var(--primary)}
+.btn-topbar.export:hover{background:#eef2f8;transform:translateY(-1px)}
+
+/* SIDEBAR */
+.sidebar{
+ background:var(--surface);
+ border-right:1px solid var(--border);
+ overflow-y:auto;padding:16px 10px;
+}
+.nav-section{margin-bottom:18px}
+.nav-label{
+ font-size:10px;font-weight:700;color:var(--dim);
+ text-transform:uppercase;letter-spacing:1.8px;
+ padding:0 8px;margin-bottom:4px;
+}
+.nav-item{
+ display:flex;align-items:center;gap:9px;padding:7px 9px;
+ border-radius:var(--r6);cursor:pointer;color:var(--txt2);
+ font-size:13px;font-weight:400;transition:.13s;
+ margin-bottom:1px;border:none;background:none;width:100%;text-align:left;
+ font-family:'BIZ UDPGothic',sans-serif;
+}
+.nav-item:hover{background:var(--primary-bg);color:var(--primary)}
+.nav-item.active{
+ background:var(--primary-bg);color:var(--primary);
+ font-weight:700;border-left:3px solid var(--primary);padding-left:6px;
+}
+.nav-icon{
+ width:22px;height:22px;border-radius:var(--r4);
+ display:flex;align-items:center;justify-content:center;
+ font-size:11px;font-weight:700;flex-shrink:0;
+ background:var(--surface2);color:var(--txt3);
+}
+.nav-item.active .nav-icon{background:var(--primary);color:#fff}
+.nav-badge{
+ margin-left:auto;background:var(--red);color:#fff;
+ font-size:10px;font-weight:700;padding:1px 6px;
+ border-radius:10px;font-family:'BIZ UDPGothic',monospace;min-width:18px;text-align:center;
+}
+.nav-badge.blue{background:var(--blue)}
+.nav-badge.green{background:var(--green)}
+
+/* MAIN */
+.main{overflow-y:auto;background:var(--bg)}
+.page{display:none;padding:24px 28px;animation:fadeUp .2s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.page-header{
+ display:flex;align-items:flex-start;justify-content:space-between;
+ margin-bottom:22px;flex-wrap:wrap;gap:12px;
+ padding-bottom:18px;border-bottom:1px solid var(--border);
+}
+.page-title{font-size:22px;font-weight:700;color:var(--txt);letter-spacing:-.2px}
+.page-subtitle{color:var(--txt3);font-size:12.5px;margin-top:2px;font-weight:400}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* BUTTONS */
+.btn{
+ display:inline-flex;align-items:center;gap:5px;padding:7px 14px;
+ border:1px solid transparent;border-radius:var(--r6);
+ font-size:12.5px;font-weight:700;cursor:pointer;transition:.18s;
+ font-family:'BIZ UDPGothic',sans-serif;letter-spacing:.1px;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-lt)}
+.btn-ghost{background:var(--surface);color:var(--txt2);border-color:var(--border2)}
+.btn-ghost:hover{color:var(--txt);border-color:var(--border2);background:var(--surface2)}
+.btn-danger{background:var(--red-bg);color:var(--red);border-color:rgba(192,57,43,.25)}
+.btn-danger:hover{background:#fbe8e6}
+.btn-sm{padding:4px 9px;font-size:11.5px}
+.btn-gold{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-gold:hover{background:var(--primary-lt)}
+
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--r12);padding:16px;position:relative;overflow:hidden;
+ box-shadow:var(--shadow);
+}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.gold::before{background:var(--accent-gold)}
+.stat-card.teal::before{background:var(--accent-teal)}
+.stat-card.rose::before{background:var(--accent-rose)}
+.stat-card.lime::before{background:var(--accent-lime)}
+.stat-card.sky::before{background:var(--accent-sky)}
+.stat-card.amber::before{background:var(--accent-amber)}
+.stat-label{font-size:10.5px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px}
+.stat-value{font-family:'BIZ UDPGothic',sans-serif;font-size:26px;font-weight:700;color:var(--txt);line-height:1}
+.stat-sub{font-size:11px;color:var(--dim);margin-top:4px}
+
+/* CARDS */
+.card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--r12);margin-bottom:16px;
+ box-shadow:var(--shadow);
+}
+.card-header{
+ padding:13px 16px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ background:var(--surface2);border-radius:var(--r12) var(--r12) 0 0;
+}
+.card-title{font-size:13px;font-weight:700;color:var(--txt)}
+.card-body{padding:16px}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface2)}
+th{
+ padding:9px 13px;text-align:left;
+ font-size:10.5px;font-weight:700;color:var(--txt3);
+ text-transform:uppercase;letter-spacing:.8px;
+ border-bottom:2px solid var(--border);white-space:nowrap;
+}
+td{
+ padding:10px 13px;border-bottom:1px solid var(--border);
+ color:var(--txt2);font-size:13px;vertical-align:middle;
+}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--primary-bg)}
+
+/* BADGES */
+.badge{
+ display:inline-flex;align-items:center;gap:3px;padding:2px 8px;
+ border-radius:var(--r4);font-size:11px;font-weight:700;white-space:nowrap;
+ border:1px solid transparent;
+}
+.badge-red{background:var(--red-bg);color:var(--red);border-color:rgba(192,57,43,.2)}
+.badge-green{background:var(--green-bg);color:var(--green);border-color:rgba(26,102,65,.2)}
+.badge-yellow{background:var(--amber-bg);color:var(--accent-amber);border-color:rgba(183,87,10,.2)}
+.badge-blue{background:var(--blue-bg);color:var(--blue);border-color:rgba(26,78,138,.2)}
+.badge-teal{background:#edf7f7;color:var(--accent-teal);border-color:rgba(15,118,110,.2)}
+.badge-gray{background:var(--slate-bg);color:var(--slate);border-color:rgba(71,85,105,.2)}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.form-full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{
+ font-size:11px;font-weight:700;color:var(--txt3);
+ text-transform:uppercase;letter-spacing:.5px;
+}
+.field input,.field select,.field textarea{
+ background:var(--surface);border:1px solid var(--border2);
+ border-radius:var(--r6);padding:8px 11px;
+ color:var(--txt);font-size:13px;font-family:'BIZ UDPGothic',sans-serif;
+ transition:.18s;width:100%;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+ outline:none;border-color:var(--primary);
+ box-shadow:0 0 0 3px rgba(26,53,87,.1);
+}
+.field textarea{resize:vertical;min-height:80px}
+
+/* MODAL */
+.overlay{
+ position:fixed;inset:0;background:rgba(15,20,30,.45);
+ z-index:200;display:none;align-items:center;justify-content:center;
+ padding:20px;backdrop-filter:blur(3px);
+}
+.overlay.open{display:flex}
+.modal{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--r16);width:100%;max-width:580px;
+ max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);
+ animation:modalIn .18s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.modal-header{
+ padding:18px 20px 14px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ background:var(--surface2);border-radius:var(--r16) var(--r16) 0 0;
+}
+.modal-title{font-size:15px;font-weight:700;color:var(--txt)}
+.modal-close{
+ background:none;border:none;color:var(--dim);
+ font-size:20px;cursor:pointer;padding:2px 6px;
+ border-radius:var(--r4);line-height:1;transition:.13s;
+}
+.modal-close:hover{color:var(--txt);background:var(--border)}
+.modal-body{padding:20px}
+.modal-footer{
+ padding:12px 20px;border-top:1px solid var(--border);
+ display:flex;justify-content:flex-end;gap:8px;
+ background:var(--surface2);border-radius:0 0 var(--r16) var(--r16);
+}
+
+/* GANTT */
+.gantt-row{display:flex;align-items:center;gap:0;height:34px;margin-bottom:3px}
+.gantt-label-col{
+ width:165px;min-width:165px;font-size:12px;font-weight:700;
+ color:var(--txt2);overflow:hidden;text-overflow:ellipsis;
+ white-space:nowrap;padding-right:10px;
+}
+.gantt-track{
+ flex:1;height:24px;background:var(--surface2);
+ border:1px solid var(--border);border-radius:var(--r4);
+ position:relative;overflow:hidden;
+}
+.gantt-bar{
+ position:absolute;height:100%;border-radius:3px;
+ display:flex;align-items:center;padding:0 7px;
+ font-size:10.5px;font-weight:700;white-space:nowrap;
+ overflow:hidden;transition:.3s;cursor:pointer;
+}
+.gantt-bar:hover{filter:brightness(.93)}
+.gantt-bar.critical{background:var(--accent-rose);color:#fff}
+.gantt-bar.normal{background:var(--primary);color:#fff}
+.gantt-days{display:flex;flex:1;margin-left:165px;margin-bottom:5px}
+.gantt-day{flex:1;text-align:center;font-size:10px;color:var(--dim)}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+.kanban-col{
+ background:var(--surface2);border:1px solid var(--border);
+ border-radius:var(--r12);padding:12px;
+}
+.kanban-col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kanban-col-title{font-weight:700;font-size:12.5px;color:var(--txt)}
+.kanban-count{
+ background:var(--surface);color:var(--txt3);border:1px solid var(--border);
+ font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:10px;
+}
+.kanban-card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--r8);padding:11px;margin-bottom:7px;
+ cursor:pointer;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.kanban-card:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:var(--shadow)}
+.kanban-card-title{font-size:12.5px;font-weight:700;color:var(--txt);margin-bottom:6px}
+.kanban-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.avatar{
+ width:22px;height:22px;border-radius:50%;
+ display:inline-flex;align-items:center;justify-content:center;
+ font-size:9.5px;font-weight:700;color:#fff;flex-shrink:0;
+}
+
+/* RISK MATRIX */
+.risk-cell{height:38px;border-radius:var(--r4);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700}
+.risk-low{background:var(--green-bg);color:var(--green);border:1px solid rgba(26,102,65,.15)}
+.risk-med{background:var(--amber-bg);color:var(--accent-amber);border:1px solid rgba(183,87,10,.15)}
+.risk-high{background:var(--red-bg);color:var(--red);border:1px solid rgba(192,57,43,.15)}
+
+/* PROGRESS */
+.progress-bar-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:20px;height:8px;overflow:hidden}
+.progress-bar{height:100%;border-radius:20px;transition:.5s ease}
+.progress-bar.green{background:var(--green)}
+.progress-bar.gold{background:var(--accent-gold)}
+.progress-bar.rose{background:var(--accent-rose)}
+.progress-bar.teal{background:var(--accent-teal)}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:26px}
+.timeline::before{content:'';position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:18px}
+.tl-dot{position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;border:2px solid var(--surface);z-index:1}
+.tl-content{background:var(--surface);border:1px solid var(--border);border-radius:var(--r8);padding:11px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.tl-title{font-weight:700;font-size:13px;color:var(--txt);margin-bottom:2px}
+.tl-meta{font-size:11px;color:var(--dim)}
+
+/* CHART CONTAINERS */
+.chart-wrap{position:relative;height:230px}
+
+/* DRILLDOWN */
+.kpi-card{cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(26,53,87,.14);border-color:var(--primary)}
+.kpi-hint{font-size:10px;color:var(--primary);opacity:.55;margin-left:3px;font-weight:400}
+.drill-modal{max-width:780px}
+.drill-section{margin-bottom:18px}
+.drill-section-title{
+ font-size:10.5px;font-weight:700;color:var(--txt3);
+ text-transform:uppercase;letter-spacing:1px;
+ margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid var(--border);
+}
+.drill-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--border)}
+.drill-row:last-child{border-bottom:none}
+.drill-bar-wrap{flex:1;height:9px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.drill-bar{height:100%;border-radius:9px;transition:width .5s ease}
+.drill-label{width:175px;font-size:13px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drill-val{width:88px;text-align:right;font-size:12px;color:var(--txt);font-weight:700;white-space:nowrap}
+.drill-badge-col{width:78px;text-align:right}
+.summary-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.summary-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r8);padding:12px;text-align:center}
+.summary-box-val{font-size:22px;font-weight:700;color:var(--txt)}
+.summary-box-label{font-size:10.5px;color:var(--dim);margin-top:2px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--dim)}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:7px}
+.toast{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:var(--r8);padding:10px 14px;font-size:12.5px;
+ color:var(--txt);box-shadow:var(--shadow-lg);
+ animation:toastIn .25s ease;display:flex;align-items:center;
+ gap:8px;max-width:300px;
+}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:36px;color:var(--dim)}
+.empty-icon{font-size:32px;margin-bottom:8px;opacity:.4;font-style:normal}
+.empty h4{font-size:14px;color:var(--txt3);margin-bottom:4px}
+.empty p{font-size:12px}
+
+/* STATUS DOTS */
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}
+.dot-green{background:var(--green)}
+.dot-yellow{background:var(--accent-gold)}
+.dot-red{background:var(--red)}
+.dot-blue{background:var(--blue)}
+.dot-gray{background:var(--dim)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+ .app{grid-template-columns:1fr}
+ .sidebar{display:none}
+ .kanban{grid-template-columns:1fr 1fr}
+}
+
+/* LANG/CURRENCY SWITCHER */
+.lang-switcher{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:var(--r6);padding:3px;margin-right:4px}
+.lang-btn{padding:4px 10px;border:none;border-radius:4px;font-size:11.5px;font-weight:700;cursor:pointer;transition:.15s;background:transparent;color:rgba(255,255,255,.65);font-family:'BIZ UDPGothic',sans-serif;letter-spacing:.2px}
+.lang-btn.active{background:#fff;color:var(--primary)}
+.lang-btn:hover:not(.active){background:rgba(255,255,255,.15);color:#fff}
+
+</style>
+</head>
+<body>
+<div class="app"><!-- TOPBAR -->
+<header class="topbar"><div class="logo"><div class="logo-mark">PC</div><div class="logo-text">ProjectCommand <span>Suite</span></div></div><div class="topbar-spacer"></div><div class="lang-switcher"><button class="lang-btn active" id="btn-en" onclick="setLocale('en')">EN / $</button><button class="lang-btn" id="btn-ja" onclick="setLocale('ja')">JA / ¥</button></div><div class="topbar-stat"><span id="tb-lbl-tasks">Tasks</span> <strong id="tb-tasks">0</strong></div><div class="topbar-stat"><span id="tb-lbl-risks">Risks</span> <strong id="tb-risks">0</strong></div><div class="topbar-stat"><span id="tb-lbl-budget">Budget</span> <strong id="tb-budget">$0</strong></div><button class="btn-topbar sample" id="btn-sample" onclick="loadSampleData()">Load Sample Data</button><button class="btn-topbar export" id="btn-export" onclick="exportReport()">Export Report</button>
+</header><!-- SIDEBAR -->
+<nav class="sidebar"><div class="nav-section"><div class="nav-label">Overview</div><button class="nav-item active" onclick="nav('dashboard')"><span class="nav-icon">DB</span>Dashboard</button></div><div class="sidebar-divider"></div><div class="nav-section"><div class="nav-label">Planning</div><button class="nav-item" onclick="nav('tasks')"><span class="nav-icon">TK</span>Tasks <span class="nav-badge blue" id="nb-tasks">0</span></button><button class="nav-item" onclick="nav('schedule')"><span class="nav-icon">CP</span>Schedule (CPM)</button><button class="nav-item" onclick="nav('gantt')"><span class="nav-icon">GT</span>Gantt Chart</button></div><div class="sidebar-divider"></div><div class="nav-section"><div class="nav-label">Team</div><button class="nav-item" onclick="nav('team')"><span class="nav-icon">TM</span>Team Members</button><button class="nav-item" onclick="nav('stakeholders')"><span class="nav-icon">SH</span>Stakeholders</button></div><div class="sidebar-divider"></div><div class="nav-section"><div class="nav-label">Control</div><button class="nav-item" onclick="nav('risks')"><span class="nav-icon">RK</span>Risks <span class="nav-badge" id="nb-risks">0</span></button><button class="nav-item" onclick="nav('issues')"><span class="nav-icon">IS</span>Issues / Changes <span class="nav-badge" id="nb-issues">0</span></button><button class="nav-item" onclick="nav('budget')"><span class="nav-icon">BG</span>Budget</button></div><div class="sidebar-divider"></div><div class="nav-section"><div class="nav-label">Communications</div><button class="nav-item" onclick="nav('meetings')"><span class="nav-icon">MT</span>Meetings</button><button class="nav-item" onclick="nav('documents')"><span class="nav-icon">DC</span>Documents</button><button class="nav-item" onclick="nav('status')"><span class="nav-icon">SR</span>Status Reports</button></div>
+</nav><!-- PAGES -->
+<main class="main"><!-- DASHBOARD -->
+<div class="page active" id="page-dashboard"><div class="page-header"><div><div class="page-title">Dashboard</div><div class="page-subtitle">Project overview at a glance</div></div><div class="page-actions"><input style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r8);padding:8px 12px;color:var(--txt);font-size:13px;width:200px" placeholder="Project name…" id="proj-name" oninput="updateTopbar()"></div></div><div class="stat-grid"><div class="stat-card gold kpi-card" onclick="drilldown('all-tasks')" title="Click to see all tasks"><div class="stat-label">Total Tasks <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-tasks">0</div><div class="stat-sub">across all phases</div></div><div class="stat-card lime kpi-card" onclick="drilldown('done-tasks')" title="Click to see completed tasks"><div class="stat-label">Completed <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-done">0</div><div class="stat-sub" id="d-done-pct">0% done</div></div><div class="stat-card rose kpi-card" onclick="drilldown('open-risks')" title="Click to see open risks"><div class="stat-label">Open Risks <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-risks">0</div><div class="stat-sub" id="d-risks-high">0 high priority</div></div><div class="stat-card sky kpi-card" onclick="drilldown('budget-detail')" title="Click to see budget breakdown"><div class="stat-label">Budget Used <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-budget-pct">0%</div><div class="stat-sub" id="d-budget-used">$0 of $0</div></div><div class="stat-card teal kpi-card" onclick="drilldown('team-tasks')" title="Click to see tasks by member"><div class="stat-label">Team Size <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-team">0</div><div class="stat-sub">members assigned</div></div><div class="stat-card amber kpi-card" onclick="drilldown('open-issues')" title="Click to see open issues"><div class="stat-label">Open Issues <span class="kpi-hint">↗</span></div><div class="stat-value" id="d-issues">0</div><div class="stat-sub" id="d-issues-crit">0 critical</div></div></div><div class="grid-2"><div class="card kpi-card" onclick="drilldown('task-status-chart')" title="Click to drill into task statuses"><div class="card-header"><span class="card-title"> Task Progress</span><span style="font-size:11px;color:var(--primary)">View details ↗</span></div><div class="card-body"><div class="chart-wrap"><canvas id="taskChart"></canvas></div></div></div><div class="card kpi-card" onclick="drilldown('budget-detail')" title="Click to see spend breakdown"><div class="card-header"><span class="card-title"> Budget Breakdown</span><span style="font-size:11px;color:var(--primary)">View details ↗</span></div><div class="card-body"><div class="chart-wrap"><canvas id="budgetChart"></canvas></div></div></div></div><div class="grid-2"><div class="card kpi-card" onclick="drilldown('open-risks')" title="Click to see all risks"><div class="card-header"><span class="card-title"> Top Risks</span><span style="font-size:11px;color:var(--primary)">View details ↗</span></div><div class="card-body" id="dash-risks-list"><div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><p>No risks logged</p></div></div></div><div class="card kpi-card" onclick="drilldown('open-issues')" title="Click to see all issues"><div class="card-header"><span class="card-title"> Recent Issues</span><span style="font-size:11px;color:var(--primary)">View details ↗</span></div><div class="card-body" id="dash-issues-list"><div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><p>No open issues</p></div></div></div></div>
+</div><!-- TASKS -->
+<div class="page" id="page-tasks"><div class="page-header"><div><div class="page-title">Tasks</div><div class="page-subtitle">Manage and assign work items</div></div><button class="btn btn-primary" onclick="openModal('modal-task')"> Add Task</button></div><div class="kanban" id="kanban-board"></div>
+</div><!-- SCHEDULE -->
+<div class="page" id="page-schedule"><div class="page-header"><div><div class="page-title">Schedule (CPM)</div><div class="page-subtitle">Critical Path Method analysis</div></div><button class="btn btn-primary" onclick="openModal('modal-activity')"> Add Activity</button></div><div class="stat-grid" id="cpm-stats"><div class="stat-card teal"><div class="stat-label">Project Duration</div><div class="stat-value" id="cpm-duration">0</div><div class="stat-sub">days</div></div><div class="stat-card rose"><div class="stat-label">Critical Activities</div><div class="stat-value" id="cpm-critical">0</div><div class="stat-sub">zero float</div></div><div class="stat-card gold"><div class="stat-label">Total Activities</div><div class="stat-value" id="cpm-total">0</div><div class="stat-sub">in network</div></div><div class="stat-card lime"><div class="stat-label">Max Float</div><div class="stat-value" id="cpm-float">0</div><div class="stat-sub">days slack</div></div></div><div class="card"><div class="card-header"><span class="card-title">Activity Schedule</span></div><div class="card-body tbl-wrap"><table><thead><tr><th>Activity</th><th>Duration</th><th>Predecessor</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Float</th><th>Status</th><th></th></tr></thead><tbody id="sched-body"></tbody></table></div></div>
+</div><!-- GANTT -->
+<div class="page" id="page-gantt"><div class="page-header"><div><div class="page-title">Gantt Chart</div><div class="page-subtitle">Visual project timeline</div></div></div><div class="card"><div class="card-body" id="gantt-content"><div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><h4>No activities yet</h4><p>Add activities in Schedule (CPM) to see Gantt</p></div></div></div>
+</div><!-- TEAM -->
+<div class="page" id="page-team"><div class="page-header"><div><div class="page-title">Team Members</div><div class="page-subtitle">Manage project team</div></div><button class="btn btn-primary" onclick="openModal('modal-member')"> Add Member</button></div><div class="grid-3" id="team-grid"></div>
+</div><!-- STAKEHOLDERS -->
+<div class="page" id="page-stakeholders"><div class="page-header"><div><div class="page-title">Stakeholder Register</div><div class="page-subtitle">Track stakeholder influence and engagement</div></div><button class="btn btn-primary" onclick="openModal('modal-stakeholder')"> Add Stakeholder</button></div><div class="card"><div class="card-body tbl-wrap"><table><thead><tr><th>Name</th><th>Role</th><th>Influence</th><th>Interest</th><th>Engagement</th><th>Strategy</th><th></th></tr></thead><tbody id="sh-body"></tbody></table></div></div>
+</div><!-- RISKS -->
+<div class="page" id="page-risks"><div class="page-header"><div><div class="page-title">Risk Register</div><div class="page-subtitle">Identify, assess, and mitigate risks</div></div><button class="btn btn-primary" onclick="openModal('modal-risk')"> Add Risk</button></div><div class="grid-2"><div class="card"><div class="card-header"><span class="card-title">Risk Summary</span></div><div class="card-body"><div class="chart-wrap"><canvas id="riskChart"></canvas></div></div></div><div class="card"><div class="card-header"><span class="card-title">Risk Matrix (Probability × Impact)</span></div><div class="card-body" id="risk-matrix-wrap"></div></div></div><div class="card"><div class="card-body tbl-wrap"><table><thead><tr><th>ID</th><th>Risk</th><th>Category</th><th>Probability</th><th>Impact</th><th>Score</th><th>Status</th><th>Owner</th><th>Mitigation</th><th></th></tr></thead><tbody id="risk-body"></tbody></table></div></div>
+</div><!-- ISSUES -->
+<div class="page" id="page-issues"><div class="page-header"><div><div class="page-title">Issues & Change Log</div><div class="page-subtitle">Track issues and change requests</div></div><div class="page-actions"><button class="btn btn-ghost" onclick="openModal('modal-issue','issue')"> Issue</button><button class="btn btn-primary" onclick="openModal('modal-issue','change')"> Change Request</button></div></div><div class="card"><div class="card-body tbl-wrap"><table><thead><tr><th>ID</th><th>Type</th><th>Title</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Date</th><th></th></tr></thead><tbody id="issue-body"></tbody></table></div></div>
+</div><!-- BUDGET -->
+<div class="page" id="page-budget"><div class="page-header"><div><div class="page-title">Budget & Cost Tracking</div><div class="page-subtitle">Monitor project spend</div></div><button class="btn btn-primary" onclick="openModal('modal-budget')"> Add Cost Item</button></div><div class="stat-grid"><div class="stat-card gold"><div class="stat-label">Total Budget</div><div class="stat-value" id="bud-total">$0</div></div><div class="stat-card rose"><div class="stat-label">Actual Spend</div><div class="stat-value" id="bud-spent">$0</div></div><div class="stat-card lime"><div class="stat-label">Remaining</div><div class="stat-value" id="bud-remain">$0</div></div><div class="stat-card sky"><div class="stat-label">% Used</div><div class="stat-value" id="bud-pct">0%</div></div></div><div class="grid-2"><div class="card"><div class="card-header"><span class="card-title">Set Total Budget</span></div><div class="card-body" style="display:flex;gap:10px;align-items:center"><input type="number" id="total-budget-input" placeholder="Enter total budget..." style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r6);padding:8px 11px;color:var(--txt);font-size:13px;flex:1;font-family:'BIZ UDPGothic',sans-serif"><button class="btn btn-gold" onclick="setBudget()">Set Budget</button></div></div><div class="card"><div class="card-header"><span class="card-title">Spend by Category</span></div><div class="card-body"><div class="chart-wrap"><canvas id="spendChart"></canvas></div></div></div></div><div class="card"><div class="card-body tbl-wrap"><table><thead><tr><th>Category</th><th>Description</th><th>Planned</th><th>Actual</th><th>Variance</th><th>Date</th><th></th></tr></thead><tbody id="budget-body"></tbody></table></div></div>
+</div><!-- MEETINGS -->
+<div class="page" id="page-meetings"><div class="page-header"><div><div class="page-title">Meeting Notes & Actions</div><div class="page-subtitle">Track meetings and follow-ups</div></div><button class="btn btn-primary" onclick="openModal('modal-meeting')"> New Meeting</button></div><div id="meetings-list"></div>
+</div><!-- DOCUMENTS -->
+<div class="page" id="page-documents"><div class="page-header"><div><div class="page-title">Documents</div><div class="page-subtitle">Project document repository</div></div><button class="btn btn-primary" onclick="openModal('modal-doc')"> Add Document</button></div><div class="grid-3" id="docs-grid"></div>
+</div><!-- STATUS REPORTS -->
+<div class="page" id="page-status"><div class="page-header"><div><div class="page-title">Status Reports</div><div class="page-subtitle">Generate and view project health reports</div></div><button class="btn btn-primary" onclick="generateReport()"> Generate Report</button></div><div id="status-reports-list"></div>
+</div></main><!-- /main -->
+</div><!-- /app --><!-- MODALS --><!-- Task Modal -->
+<div class="overlay" id="modal-task"><div class="modal"><div class="modal-header"><span class="modal-title">Add Task</span><button class="modal-close" onclick="closeModal('modal-task')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field form-full"><label>Task Title</label><input id="t-title" placeholder="Task title…"></div><div class="field"><label>Assignee</label><select id="t-assignee"><option value="">Unassigned</option></select></div><div class="field"><label>Priority</label><select id="t-priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select></div><div class="field"><label>Status</label><select id="t-status"><option value="todo">To Do</option><option value="inprogress">In Progress</option><option value="review">In Review</option><option value="done">Done</option></select></div><div class="field"><label>Due Date</label><input type="date" id="t-due"></div><div class="field"><label>Category</label><input id="t-cat" placeholder="e.g. Design, Dev…"></div><div class="field form-full"><label>Description</label><textarea id="t-desc" placeholder="Task details…"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-task')">Cancel</button><button class="btn btn-primary" onclick="addTask()">Add Task</button></div></div>
+</div><!-- Activity Modal -->
+<div class="overlay" id="modal-activity"><div class="modal"><div class="modal-header"><span class="modal-title">Add CPM Activity</span><button class="modal-close" onclick="closeModal('modal-activity')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field form-full"><label>Activity Name</label><input id="a-name" placeholder="e.g. Design Phase"></div><div class="field"><label>Duration (days)</label><input type="number" id="a-dur" min="1" placeholder="5"></div><div class="field"><label>Predecessor</label><select id="a-pred"><option value="">None (Start)</option></select></div><div class="field"><label>Assigned To</label><select id="a-assign"><option value="">Unassigned</option></select></div><div class="field form-full"><label>Notes</label><textarea id="a-notes" placeholder="Activity notes…" style="min-height:60px"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-activity')">Cancel</button><button class="btn btn-primary" onclick="addActivity()">Add Activity</button></div></div>
+</div><!-- Member Modal -->
+<div class="overlay" id="modal-member"><div class="modal"><div class="modal-header"><span class="modal-title">Add Team Member</span><button class="modal-close" onclick="closeModal('modal-member')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field"><label>Full Name</label><input id="m-name" placeholder="Jane Doe"></div><div class="field"><label>Role</label><input id="m-role" placeholder="e.g. Developer"></div><div class="field"><label>Email</label><input id="m-email" type="email" placeholder="jane@example.com"></div><div class="field"><label>Availability (%)</label><input type="number" id="m-avail" min="0" max="100" placeholder="100"></div><div class="field form-full"><label>Skills</label><input id="m-skills" placeholder="e.g. React, PM, Testing"></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-member')">Cancel</button><button class="btn btn-primary" onclick="addMember()">Add Member</button></div></div>
+</div><!-- Stakeholder Modal -->
+<div class="overlay" id="modal-stakeholder"><div class="modal"><div class="modal-header"><span class="modal-title">Add Stakeholder</span><button class="modal-close" onclick="closeModal('modal-stakeholder')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field"><label>Name</label><input id="sh-name" placeholder="Stakeholder name"></div><div class="field"><label>Organization/Role</label><input id="sh-role" placeholder="CEO, Client…"></div><div class="field"><label>Influence</label><select id="sh-inf"><option>Low</option><option>Medium</option><option>High</option></select></div><div class="field"><label>Interest</label><select id="sh-int"><option>Low</option><option>Medium</option><option>High</option></select></div><div class="field"><label>Engagement</label><select id="sh-eng"><option>Unaware</option><option>Resistant</option><option>Neutral</option><option>Supportive</option><option>Leading</option></select></div><div class="field form-full"><label>Engagement Strategy</label><textarea id="sh-strat" placeholder="How to manage this stakeholder…" style="min-height:60px"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-stakeholder')">Cancel</button><button class="btn btn-primary" onclick="addStakeholder()">Add Stakeholder</button></div></div>
+</div><!-- Risk Modal -->
+<div class="overlay" id="modal-risk"><div class="modal"><div class="modal-header"><span class="modal-title">Add Risk</span><button class="modal-close" onclick="closeModal('modal-risk')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field form-full"><label>Risk Title</label><input id="r-title" placeholder="Describe the risk…"></div><div class="field"><label>Category</label><select id="r-cat"><option>Technical</option><option>Schedule</option><option>Budget</option><option>Resource</option><option>External</option><option>Scope</option></select></div><div class="field"><label>Probability (1-5)</label><input type="number" id="r-prob" min="1" max="5" placeholder="3"></div><div class="field"><label>Impact (1-5)</label><input type="number" id="r-imp" min="1" max="5" placeholder="3"></div><div class="field"><label>Owner</label><select id="r-owner"><option value="">Unassigned</option></select></div><div class="field"><label>Status</label><select id="r-status"><option>Open</option><option>Monitoring</option><option>Mitigated</option><option>Closed</option></select></div><div class="field form-full"><label>Mitigation Plan</label><textarea id="r-mit" placeholder="How will you mitigate this risk?"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-risk')">Cancel</button><button class="btn btn-primary" onclick="addRisk()">Add Risk</button></div></div>
+</div><!-- Issue Modal -->
+<div class="overlay" id="modal-issue"><div class="modal"><div class="modal-header"><span class="modal-title" id="issue-modal-title">Add Issue</span><button class="modal-close" onclick="closeModal('modal-issue')">×</button></div><div class="modal-body"><input type="hidden" id="i-type" value="issue"><div class="form-grid"><div class="field form-full"><label>Title</label><input id="i-title" placeholder="Issue/change title…"></div><div class="field"><label>Priority</label><select id="i-pri"><option>Low</option><option>Medium</option><option selected>High</option><option>Critical</option></select></div><div class="field"><label>Status</label><select id="i-status"><option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select></div><div class="field"><label>Assignee</label><select id="i-assign"><option value="">Unassigned</option></select></div><div class="field form-full"><label>Description</label><textarea id="i-desc" placeholder="Detailed description…"></textarea></div><div class="field"><label>Impact</label><select id="i-impact"><option>Low</option><option>Medium</option><option>High</option></select></div><div class="field"><label>Date Raised</label><input type="date" id="i-date"></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-issue')">Cancel</button><button class="btn btn-primary" onclick="addIssue()">Add</button></div></div>
+</div><!-- Budget Modal -->
+<div class="overlay" id="modal-budget"><div class="modal"><div class="modal-header"><span class="modal-title">Add Cost Item</span><button class="modal-close" onclick="closeModal('modal-budget')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field"><label>Category</label><select id="b-cat"><option>Labour</option><option>Equipment</option><option>Materials</option><option>Travel</option><option>Software</option><option>Consultancy</option><option>Other</option></select></div><div class="field"><label>Description</label><input id="b-desc" placeholder="Line item description"></div><div class="field"><label>Planned ($)</label><input type="number" id="b-planned" placeholder="0"></div><div class="field"><label>Actual ($)</label><input type="number" id="b-actual" placeholder="0"></div><div class="field"><label>Date</label><input type="date" id="b-date"></div><div class="field"><label>Notes</label><input id="b-notes" placeholder="Optional notes"></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-budget')">Cancel</button><button class="btn btn-primary" onclick="addBudgetItem()">Add Cost Item</button></div></div>
+</div><!-- Meeting Modal -->
+<div class="overlay" id="modal-meeting"><div class="modal"><div class="modal-header"><span class="modal-title">New Meeting</span><button class="modal-close" onclick="closeModal('modal-meeting')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field form-full"><label>Meeting Title</label><input id="mt-title" placeholder="e.g. Sprint Review"></div><div class="field"><label>Date</label><input type="date" id="mt-date"></div><div class="field"><label>Type</label><select id="mt-type"><option>Status Update</option><option>Planning</option><option>Review</option><option>Retrospective</option><option>Kickoff</option><option>Other</option></select></div><div class="field form-full"><label>Attendees</label><input id="mt-attend" placeholder="Names separated by commas"></div><div class="field form-full"><label>Notes / Minutes</label><textarea id="mt-notes" style="min-height:100px" placeholder="Meeting notes…"></textarea></div><div class="field form-full"><label>Action Items (one per line)</label><textarea id="mt-actions" style="min-height:80px" placeholder="• Complete design by Friday&#10;• Send report to client"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-meeting')">Cancel</button><button class="btn btn-primary" onclick="addMeeting()">Save Meeting</button></div></div>
+</div><!-- Document Modal -->
+<div class="overlay" id="modal-doc"><div class="modal"><div class="modal-header"><span class="modal-title">Add Document</span><button class="modal-close" onclick="closeModal('modal-doc')">×</button></div><div class="modal-body"><div class="form-grid"><div class="field form-full"><label>Document Title</label><input id="doc-title" placeholder="Document name"></div><div class="field"><label>Type</label><select id="doc-type"><option>Plan</option><option>Report</option><option>Specification</option><option>Design</option><option>Contract</option><option>Other</option></select></div><div class="field"><label>Version</label><input id="doc-ver" placeholder="v1.0"></div><div class="field"><label>Author</label><select id="doc-author"><option value="">Select…</option></select></div><div class="field"><label>Date</label><input type="date" id="doc-date"></div><div class="field"><label>Status</label><select id="doc-status"><option>Draft</option><option>In Review</option><option>Approved</option><option>Archived</option></select></div><div class="field form-full"><label>Description / Link</label><textarea id="doc-desc" placeholder="Short description or file link…" style="min-height:60px"></textarea></div></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-doc')">Cancel</button><button class="btn btn-primary" onclick="addDocument()">Add Document</button></div></div>
+</div><!-- Drill-Down Modal -->
+<div class="overlay" id="modal-drilldown"><div class="modal drill-modal"><div class="modal-header"><span class="modal-title" id="dd-title">Details</span><button class="modal-close" onclick="closeModal('modal-drilldown')">×</button></div><div class="modal-body" id="dd-body"></div></div>
+</div><!-- Toast Container -->
+<div class="toast-container" id="toasts"></div><script>
+// 
+// DATA STORE
+//    LOCALE & CURRENCY                             
+let LOCALE = 'en';
+
+const I18N = {
+  en: {
+    // Topbar
+    tasks:'Tasks', risks:'Risks', budget:'Budget',
+    loadSample:'Load Sample Data', exportReport:'Export Report',
+    // Nav
+    overview:'Overview', planning:'Planning', team:'Team',
+    control:'Control', communications:'Communications',
+    dashboard:'Dashboard', tasksNav:'Tasks', schedule:'Schedule (CPM)',
+    gantt:'Gantt Chart', teamMembers:'Team Members', stakeholders:'Stakeholders',
+    risksNav:'Risks', issues:'Issues / Changes', budgetNav:'Budget',
+    meetings:'Meetings', documents:'Documents', statusReports:'Status Reports',
+    // Pages
+    dashboardTitle:'Dashboard', dashboardSub:'Project overview at a glance',
+    tasksTitle:'Tasks', tasksSub:'Manage and assign work items',
+    scheduleTitle:'Schedule (CPM)', scheduleSub:'Critical Path Method analysis',
+    ganttTitle:'Gantt Chart', ganttSub:'Visual project timeline',
+    teamTitle:'Team Members', teamSub:'Manage project team',
+    shTitle:'Stakeholder Register', shSub:'Track stakeholder influence and engagement',
+    risksTitle:'Risk Register', risksSub:'Identify, assess, and mitigate risks',
+    issuesTitle:'Issues & Change Log', issuesSub:'Track issues and change requests',
+    budgetTitle:'Budget & Cost Tracking', budgetSub:'Monitor project spend',
+    meetingsTitle:'Meeting Notes & Actions', meetingsSub:'Track meetings and follow-ups',
+    docsTitle:'Documents', docsSub:'Project document repository',
+    statusTitle:'Status Reports', statusSub:'Generate and view project health reports',
+    // KPIs
+    totalTasks:'Total Tasks', kpiSub1:'across all phases',
+    completed:'Completed', openRisks:'Open Risks',
+    budgetUsed:'Budget Used', teamSize:'Team Size', kpiSub5:'members assigned',
+    openIssues:'Open Issues',
+    // Buttons
+    addTask:'+ Add Task', addActivity:'+ Add Activity', addMember:'+ Add Member',
+    addStakeholder:'+ Add Stakeholder', addRisk:'+ Add Risk',
+    addIssue:'+ Issue', addChange:'+ Change Request',
+    addCost:'+ Add Cost Item', newMeeting:'+ New Meeting',
+    addDoc:'+ Add Document', generateReport:'Generate Report',
+    setBudget:'Set Budget', setTotalBudget:'Set Total Budget',
+    // Card titles
+    taskProgress:'Task Progress', budgetBreakdown:'Budget Breakdown',
+    topRisks:'Top Risks', recentIssues:'Recent Issues',
+    riskSummary:'Risk Summary', riskMatrix:'Risk Matrix (Probability x Impact)',
+    activitySchedule:'Activity Schedule', spendByCategory:'Spend by Category',
+    viewDetails:'View details',
+    // Table headers
+    activity:'Activity', duration:'Duration', predecessor:'Predecessor',
+    float:'Float', status:'Status', name:'Name', role:'Role',
+    influence:'Influence', interest:'Interest', engagement:'Engagement',
+    strategy:'Strategy', category:'Category', probability:'Probability',
+    impact:'Impact', score:'Score', owner:'Owner', mitigation:'Mitigation',
+    type:'Type', title:'Title', priority:'Priority', assignee:'Assignee',
+    date:'Date', description:'Description', planned:'Planned', actual:'Actual',
+    variance:'Variance', notes:'Notes', version:'Version', author:'Author',
+    // CPM stats
+    projDuration:'Project Duration', criticalActs:'Critical Activities',
+    totalActs:'Total Activities', maxFloat:'Max Float',
+    days:'days', zeroFloat:'zero float', inNetwork:'in network', daysSlack:'days slack',
+    // Budget stats
+    totalBudget:'Total Budget', actualSpend:'Actual Spend',
+    remaining:'Remaining', pctUsed:'% Used',
+    enterBudget:'Enter total budget...',
+    // Status
+    critical:'Critical', flexible:'Flexible',
+    // Misc
+    remove:'Remove', cancel:'Cancel', save:'Save',
+    noActivities:'No activities. Add your first activity.',
+    noStakeholders:'No stakeholders added yet',
+    noRisks:'No risks logged',
+    noIssues:'No issues or changes logged',
+    noCosts:'No cost items. Add your first entry.',
+    noMeetings:'No meetings recorded', noDocuments:'No documents',
+    noReports:'No reports generated',
+    clickDrilldown:'View details',
+    projectName:'Project name...',
+    currency:'$',
+    todo:'To Do', inprogress:'In Progress', review:'In Review', done:'Done',
+    highPriority:'high priority', criticalLabel:'critical',
+  },
+  ja: {
+    // Topbar
+    tasks:'タスク', risks:'リスク', budget:'予算',
+    loadSample:'サンプルデータ読込', exportReport:'レポート出力',
+    // Nav
+    overview:'概要', planning:'計画', team:'チーム',
+    control:'管理', communications:'コミュニケーション',
+    dashboard:'ダッシュボード', tasksNav:'タスク', schedule:'スケジュール (CPM)',
+    gantt:'ガントチャート', teamMembers:'チームメンバー', stakeholders:'ステークホルダー',
+    risksNav:'リスク', issues:'課題 / 変更管理', budgetNav:'予算',
+    meetings:'会議・議事録', documents:'ドキュメント', statusReports:'ステータスレポート',
+    // Pages
+    dashboardTitle:'ダッシュボード', dashboardSub:'プロジェクト全体の状況を一覧',
+    tasksTitle:'タスク管理', tasksSub:'作業項目の管理と担当者割り当て',
+    scheduleTitle:'スケジュール (CPM)', scheduleSub:'クリティカルパス分析',
+    ganttTitle:'ガントチャート', ganttSub:'プロジェクトタイムラインの可視化',
+    teamTitle:'チームメンバー', teamSub:'プロジェクトチームの管理',
+    shTitle:'ステークホルダー台帳', shSub:'影響力と関与度の追跡',
+    risksTitle:'リスク台帳', risksSub:'リスクの特定・評価・軽減策管理',
+    issuesTitle:'課題・変更管理ログ', issuesSub:'課題と変更要求の追跡',
+    budgetTitle:'予算・コスト管理', budgetSub:'プロジェクト支出の監視',
+    meetingsTitle:'会議メモ・アクション項目', meetingsSub:'会議とフォローアップの記録',
+    docsTitle:'ドキュメント管理', docsSub:'プロジェクト文書リポジトリ',
+    statusTitle:'ステータスレポート', statusSub:'プロジェクト健全性レポートの生成・閲覧',
+    // KPIs
+    totalTasks:'総タスク数', kpiSub1:'全フェーズ合計',
+    completed:'完了', openRisks:'未対応リスク',
+    budgetUsed:'予算消化率', teamSize:'チーム規模', kpiSub5:'名のメンバー',
+    openIssues:'未解決課題',
+    // Buttons
+    addTask:'+ タスク追加', addActivity:'+ アクティビティ追加', addMember:'+ メンバー追加',
+    addStakeholder:'+ ステークホルダー追加', addRisk:'+ リスク追加',
+    addIssue:'+ 課題', addChange:'+ 変更要求',
+    addCost:'+ コスト追加', newMeeting:'+ 新規会議',
+    addDoc:'+ ドキュメント追加', generateReport:'レポート生成',
+    setBudget:'予算を設定', setTotalBudget:'総予算を設定',
+    // Card titles
+    taskProgress:'タスク進捗', budgetBreakdown:'予算内訳',
+    topRisks:'主要リスク', recentIssues:'最近の課題',
+    riskSummary:'リスクサマリー', riskMatrix:'リスクマトリクス (発生確率 × 影響度)',
+    activitySchedule:'アクティビティスケジュール', spendByCategory:'カテゴリ別支出',
+    viewDetails:'詳細を見る',
+    // Table headers
+    activity:'アクティビティ', duration:'期間', predecessor:'先行作業',
+    float:'フロート', status:'ステータス', name:'氏名', role:'役割',
+    influence:'影響力', interest:'関心度', engagement:'関与レベル',
+    strategy:'エンゲージメント戦略', category:'カテゴリ', probability:'発生確率',
+    impact:'影響度', score:'スコア', owner:'担当者', mitigation:'軽減策',
+    type:'種別', title:'タイトル', priority:'優先度', assignee:'担当者',
+    date:'日付', description:'説明', planned:'計画金額', actual:'実績金額',
+    variance:'差異', notes:'備考', version:'バージョン', author:'作成者',
+    // CPM stats
+    projDuration:'プロジェクト期間', criticalActs:'クリティカル作業',
+    totalActs:'総アクティビティ数', maxFloat:'最大フロート',
+    days:'日', zeroFloat:'フロートなし', inNetwork:'ネットワーク内', daysSlack:'日の余裕',
+    // Budget stats
+    totalBudget:'総予算', actualSpend:'実績支出',
+    remaining:'残予算', pctUsed:'消化率',
+    enterBudget:'総予算を入力...',
+    // Status
+    critical:'クリティカル', flexible:'余裕あり',
+    // Misc
+    remove:'削除', cancel:'キャンセル', save:'保存',
+    noActivities:'アクティビティがありません。追加してください。',
+    noStakeholders:'ステークホルダーが未登録です',
+    noRisks:'リスクが未登録です',
+    noIssues:'課題・変更要求が未登録です',
+    noCosts:'コスト項目がありません。追加してください。',
+    noMeetings:'会議記録がありません', noDocuments:'ドキュメントがありません',
+    noReports:'レポートが未生成です',
+    clickDrilldown:'詳細を見る',
+    projectName:'プロジェクト名...',
+    currency:'¥',
+  }
+};
+
+function t(key){ return (I18N[LOCALE]||I18N.en)[key] || I18N.en[key] || key; }
+
+function fmtCurrency(n){
+  const num = Number(n);
+  if(LOCALE==='ja') return '¥' + num.toLocaleString('ja-JP');
+  return '$' + num.toLocaleString('en-US');
+}
+
+function setLocale(loc){
+  LOCALE = loc;
+  // Update switcher buttons
+  document.getElementById('btn-en').classList.toggle('active', loc==='en');
+  document.getElementById('btn-ja').classList.toggle('active', loc==='ja');
+  // Apply translations to all static UI elements
+  applyTranslations();
+  // Re-render all pages with new locale
+  renderDashboard();
+  const activePage = document.querySelector('.page.active');
+  if(activePage){
+    const pid = activePage.id.replace('page-','');
+    refreshPage(pid);
+  }
+  updateTopbar();
+  toast(loc==='ja' ? '日本語に切り替えました' : 'Switched to English');
+}
+
+function applyTranslations(){
+  const L = I18N[LOCALE]||I18N.en;
+  // Topbar stats
+  document.getElementById('tb-lbl-tasks').textContent = L.tasks;
+  document.getElementById('tb-lbl-risks').textContent = L.risks;
+  document.getElementById('tb-lbl-budget').textContent = L.budget;
+  document.getElementById('btn-sample').textContent = L.loadSample;
+  document.getElementById('btn-export').textContent = L.exportReport;
+  // Nav labels
+  const navLabels = document.querySelectorAll('.nav-label');
+  const sectionKeys = ['overview','planning','team','control','communications'];
+  navLabels.forEach((el,i)=>{ if(sectionKeys[i]) el.textContent=L[sectionKeys[i]]||el.textContent; });
+  // Nav items (by nav-icon text)
+  const navMap = {
+    'DB':L.dashboard,'TK':L.tasksNav,'CP':L.schedule,'GT':L.gantt,
+    'TM':L.teamMembers,'SH':L.stakeholders,'RK':L.risksNav,
+    'IS':L.issues,'BG':L.budgetNav,'MT':L.meetings,'DC':L.documents,'SR':L.statusReports
+  };
+  document.querySelectorAll('.nav-item').forEach(btn=>{
+    const icon = btn.querySelector('.nav-icon');
+    const badge = btn.querySelector('.nav-badge');
+    if(icon && navMap[icon.textContent]){
+      // Remove existing text nodes, keep icon and badge
+      Array.from(btn.childNodes).forEach(n=>{ if(n.nodeType===3) n.remove(); });
+      btn.insertBefore(document.createTextNode(navMap[icon.textContent]), badge||null);
+    }
+  });
+  // Page titles and subtitles
+  const pageTrans = [
+    ['page-dashboard', L.dashboardTitle, L.dashboardSub],
+    ['page-tasks', L.tasksTitle, L.tasksSub],
+    ['page-schedule', L.scheduleTitle, L.scheduleSub],
+    ['page-gantt', L.ganttTitle, L.ganttSub],
+    ['page-team', L.teamTitle, L.teamSub],
+    ['page-stakeholders', L.shTitle, L.shSub],
+    ['page-risks', L.risksTitle, L.risksSub],
+    ['page-issues', L.issuesTitle, L.issuesSub],
+    ['page-budget', L.budgetTitle, L.budgetSub],
+    ['page-meetings', L.meetingsTitle, L.meetingsSub],
+    ['page-documents', L.docsTitle, L.docsSub],
+    ['page-status', L.statusTitle, L.statusSub],
+  ];
+  pageTrans.forEach(([id,title,sub])=>{
+    const page = document.getElementById(id);
+    if(!page) return;
+    const pt = page.querySelector('.page-title');
+    const ps = page.querySelector('.page-subtitle');
+    if(pt) pt.textContent = title;
+    if(ps) ps.textContent = sub;
+  });
+  // Page action buttons
+  const btnMap = {
+    'modal-task': L.addTask, 'modal-activity': L.addActivity,
+    'modal-member': L.addMember, 'modal-stakeholder': L.addStakeholder,
+    'modal-risk': L.addRisk, 'modal-meeting': L.newMeeting,
+    'modal-doc': L.addDoc,
+  };
+  document.querySelectorAll('.btn-primary[onclick*="openModal"]').forEach(btn=>{
+    const match = btn.getAttribute('onclick').match(/'([^']+)'/);
+    if(match && btnMap[match[1]]) btn.textContent = btnMap[match[1]];
+  });
+  // Issue page buttons
+  document.querySelectorAll('.btn-ghost[onclick*="modal-issue"]').forEach(btn=>btn.textContent=L.addIssue);
+  document.querySelectorAll('.btn-primary[onclick*="modal-issue"]').forEach(btn=>btn.textContent=L.addChange);
+  // Generate report button
+  const grBtn = document.querySelector('[onclick="generateReport()"]');
+  if(grBtn) grBtn.textContent = L.generateReport;
+  // KPI card labels
+  const kpiLabels = document.querySelectorAll('.stat-label');
+  const kpiMap = ['totalTasks','completed','openRisks','budgetUsed','teamSize','openIssues'];
+  kpiLabels.forEach((el,i)=>{
+    if(kpiMap[i]){
+      const hint = el.querySelector('.kpi-hint');
+      el.textContent = L[kpiMap[i]]||el.textContent;
+      if(hint){ el.appendChild(hint); }
+    }
+  });
+  // KPI subs
+  const subs = document.querySelectorAll('.stat-sub');
+  if(subs[0]) subs[0].textContent = L.kpiSub1;
+  if(subs[4]) subs[4].textContent = L.kpiSub5;
+  // Card titles on dashboard
+  document.querySelectorAll('.card-title').forEach(el=>{
+    const txt = el.textContent.trim().replace('View details','').replace('詳細を見る','').trim();
+    const cardMap = {
+      'Task Progress': L.taskProgress,
+      'Budget Breakdown': L.budgetBreakdown,
+      'Top Risks': L.topRisks,
+      'Recent Issues': L.recentIssues,
+      'Risk Summary': L.riskSummary,
+      'Risk Matrix (Probability x Impact)': L.riskMatrix,
+      'Activity Schedule': L.activitySchedule,
+      'Spend by Category': L.spendByCategory,
+      'Set Total Budget': L.setTotalBudget,
+      'タスク進捗': L.taskProgress,
+      '予算内訳': L.budgetBreakdown,
+      '主要リスク': L.topRisks,
+      '最近の課題': L.recentIssues,
+    };
+    if(cardMap[txt]) el.textContent = cardMap[txt];
+  });
+  // Drill-down hints on cards
+  document.querySelectorAll('.card.kpi-card span[style]').forEach(el=>{
+    el.textContent = L.viewDetails + ' ↗';
+  });
+  // CPM stat labels
+  const cpmLabels = document.querySelectorAll('#cpm-stats .stat-label');
+  const cpmSubs = document.querySelectorAll('#cpm-stats .stat-sub');
+  if(cpmLabels[0]) cpmLabels[0].textContent = L.projDuration;
+  if(cpmLabels[1]) cpmLabels[1].textContent = L.criticalActs;
+  if(cpmLabels[2]) cpmLabels[2].textContent = L.totalActs;
+  if(cpmLabels[3]) cpmLabels[3].textContent = L.maxFloat;
+  if(cpmSubs[0]) cpmSubs[0].textContent = L.days;
+  if(cpmSubs[1]) cpmSubs[1].textContent = L.zeroFloat;
+  if(cpmSubs[2]) cpmSubs[2].textContent = L.inNetwork;
+  if(cpmSubs[3]) cpmSubs[3].textContent = L.daysSlack;
+  // Budget page stat labels
+  const budLabels = document.querySelectorAll('#page-budget .stat-label');
+  if(budLabels[0]) budLabels[0].textContent = L.totalBudget;
+  if(budLabels[1]) budLabels[1].textContent = L.actualSpend;
+  if(budLabels[2]) budLabels[2].textContent = L.remaining;
+  if(budLabels[3]) budLabels[3].textContent = L.pctUsed;
+  // Budget input placeholder
+  const bi = document.getElementById('total-budget-input');
+  if(bi) bi.placeholder = L.enterBudget;
+  // Set budget button
+  const sbBtn = document.querySelector('[onclick="setBudget()"]');
+  if(sbBtn) sbBtn.textContent = L.setBudget;
+  // Schedule table headers
+  const schedThs = document.querySelectorAll('#page-schedule th');
+  const schedKeys = ['activity','duration','predecessor','es','ef','ls','lf','float','status'];
+  schedThs.forEach((th,i)=>{
+    if(i===0) th.textContent=L.activity;
+    else if(i===1) th.textContent=L.duration;
+    else if(i===2) th.textContent=L.predecessor;
+    else if(i===7) th.textContent=L.float;
+    else if(i===8) th.textContent=L.status;
+  });
+  // Stakeholder table headers
+  const shThs = document.querySelectorAll('#page-stakeholders th');
+  const shKeys = [L.name,L.role,L.influence,L.interest,L.engagement,L.strategy,''];
+  shThs.forEach((th,i)=>{ if(shKeys[i]!==undefined) th.textContent=shKeys[i]; });
+  // Risk table headers
+  const riskThs = document.querySelectorAll('#page-risks th');
+  ['ID',L.risksNav,L.category,L.probability,L.impact,L.score,L.status,L.owner,L.mitigation,''].forEach((v,i)=>{
+    if(riskThs[i]) riskThs[i].textContent=v;
+  });
+  // Issue table headers
+  const issThs = document.querySelectorAll('#page-issues th');
+  ['ID',L.type,L.title,L.priority,L.status,L.assignee,L.date,''].forEach((v,i)=>{
+    if(issThs[i]) issThs[i].textContent=v;
+  });
+  // Budget table headers
+  const budThs = document.querySelectorAll('#page-budget th');
+  [L.category,L.description,L.planned,L.actual,L.variance,L.date,''].forEach((v,i)=>{
+    if(budThs[i]) budThs[i].textContent=v;
+  });
+  // Project name placeholder
+  const pn = document.getElementById('proj-name');
+  if(pn) pn.placeholder = L.projectName;
+}
+
+// DATA STORE
+const DB = {
+ tasks:[],members:[],stakeholders:[],activities:[],
+ risks:[],issues:[],budgetItems:[],meetings:[],documents:[],
+ totalBudget:0,
+ nextId:{task:1,member:1,sh:1,act:1,risk:1,issue:1,bud:1,meet:1,doc:1}
+};
+
+// COLORS 
+const AVATAR_COLORS=['#1a3557','#0f766e','#c0392b','#1a6641','#1a4e8a','#92400e','#553c8b','#4338ca'];
+function avatarColor(i){return AVATAR_COLORS[i%AVATAR_COLORS.length]}
+function initials(name){return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}
+
+// UTILS 
+function fmt$(n){return fmtCurrency(n)}
+function today (){return new Date().toISOString().split('T')[0]}
+function uid (k){return DB.nextId[k]++}
+
+// TOAST 
+function toast(msg,type='success'){
+ const c=document.getElementById('toasts');
+ const t=document.createElement('div');
+ t.className=`toast ${type}`;
+ t.innerHTML=(type==='success'?' ':' ')+msg;
+ c.appendChild(t);
+ setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='.3s';setTimeout(()=>t.remove(),300)},3000);
+}
+
+// NAVIGATION 
+function nav(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+ document.getElementById('page-'+page).classList.add('active');
+ document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')?.includes(`'${page}'`))n.classList.add('active')});
+ refreshPage(page);
+}
+
+function refreshPage(page){
+ if(page==='dashboard')renderDashboard();
+ if(page==='tasks')renderKanban();
+ if(page==='schedule')renderSchedule();
+ if(page==='gantt')renderGantt();
+ if(page==='team')renderTeam();
+ if(page==='stakeholders')renderStakeholders();
+ if(page==='risks')renderRisks();
+ if(page==='issues')renderIssues();
+ if(page==='budget')renderBudget();
+ if(page==='meetings')renderMeetings();
+ if(page==='documents')renderDocuments();
+ if(page==='status')renderStatusReports();
+}
+
+// MODAL 
+let issueType='issue';
+function openModal(id,type){
+ if(id==='modal-issue'&&type){issueType=type;document.getElementById('issue-modal-title').textContent=type==='change'?'Add Change Request':'Add Issue';document.getElementById('i-type').value=type}
+ populateSelects();
+ document.getElementById(id).classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+function populateSelects(){
+ const memberOptions=DB.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+ ['t-assignee','a-assign','r-owner','i-assign','doc-author'].forEach(id=>{
+ const el=document.getElementById(id);
+ if(el){el.innerHTML='<option value="">Unassigned</option>'+memberOptions}
+ });
+ const actOptions=DB.activities.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+ const ap=document.getElementById('a-pred');
+ if(ap)ap.innerHTML='<option value="">None (Start)</option>'+actOptions;
+}
+
+// TASKS 
+function addTask(){
+ const title=document.getElementById('t-title').value.trim();
+ if(!title)return toast('Task title is required','error');
+ DB.tasks.push({
+ id:uid('task'),title,
+ assigneeId:document.getElementById('t-assignee').value,
+ priority:document.getElementById('t-priority').value,
+ status:document.getElementById('t-status').value,
+ due:document.getElementById('t-due').value,
+ category:document.getElementById('t-cat').value,
+ desc:document.getElementById('t-desc').value,
+ created:today()
+ });
+ closeModal('modal-task');
+ clearFields(['t-title','t-assignee','t-priority','t-status','t-due','t-cat','t-desc']);
+ renderKanban();updateTopbar();
+ toast(LOCALE==='ja'?'タスクを追加しました':'Task added!');
+}
+
+function renderKanban(){
+ const cols={todo:t('todo')||'To Do',inprogress:t('inprogress')||'In Progress',review:t('review')||'In Review',done:t('done')||'Done'};
+ const colColors={todo:'var(--dim)',inprogress:'var(--blue)',review:'var(--accent-gold)',done:'var(--green)'};
+ const board=document.getElementById('kanban-board');
+ board.innerHTML='';
+ Object.entries(cols).forEach(([key,label])=>{
+ const tasks=DB.tasks.filter(t=>t.status===key);
+ const col=document.createElement('div');col.className='kanban-col';
+ col.innerHTML=`<div class="kanban-col-header"><span class="kanban-col-title" style="color:${colColors[key]}">${label}</span><span class="kanban-count">${tasks.length}</span></div>`;
+ if(tasks.length===0){col.innerHTML+=`<div style="color:var(--dim);font-size:12px;text-align:center;padding:20px 0">No tasks</div>`}
+ tasks.forEach(t=>{
+ const member=DB.members.find(m=>m.id==t.assigneeId);
+ const priColor={Low:'badge-gray',Medium:'badge-blue',High:'badge-yellow',Critical:'badge-red'}[t.priority];
+ col.innerHTML+=`<div class="kanban-card" onclick="deleteTask(${t.id})"><div class="kanban-card-title">${t.title}</div>${t.category?`<div style="font-size:11px;color:var(--dim);margin-bottom:6px">${t.category}</div>`:''}
+ <div class="kanban-card-meta"><span class="badge ${priColor}">${t.priority}</span>${member?`<span style="display:flex;align-items:center;gap:5px"><span class="avatar" style="background:${avatarColor(DB.members.indexOf(member))}">${initials(member.name)}</span><span style="font-size:11px;color:var(--txt3)">${member.name}</span></span>`:'<span style="font-size:11px;color:var(--dim)">Unassigned</span>'}
+ </div>${t.due?`<div style="font-size:11px;color:var(--dim);margin-top:6px"> ${t.due}</div>`:''}
+ </div>`;
+ });
+ board.appendChild(col);
+ });
+ document.getElementById('nb-tasks').textContent=DB.tasks.length;
+}
+
+function deleteTask(id){if(confirm('Delete this task?')){DB.tasks=DB.tasks.filter(t=>t.id!==id);renderKanban();updateTopbar();toast(LOCALE==='ja'?'タスクを削除しました':'Task removed')}}
+
+// TEAM 
+function addMember(){
+ const name=document.getElementById('m-name').value.trim();
+ if(!name)return toast('Name is required','error');
+ DB.members.push({id:uid('member'),name,role:document.getElementById('m-role').value,email:document.getElementById('m-email').value,avail:document.getElementById('m-avail').value||100,skills:document.getElementById('m-skills').value});
+ closeModal('modal-member');
+ clearFields(['m-name','m-role','m-email','m-avail','m-skills']);
+ renderTeam();updateTopbar();toast(LOCALE==='ja'?'メンバーを追加しました':'Member added!');
+}
+
+function renderTeam(){
+ const grid=document.getElementById('team-grid');
+ if(DB.members.length===0){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><h4>No team members</h4><p>Add your first team member</p></div>';return}
+ grid.innerHTML=DB.members.map((m,i)=>{
+ const taskCount=DB.tasks.filter(t=>t.assigneeId==m.id).length;
+ return`<div class="card" style="margin:0"><div class="card-body" style="text-align:center"><div class="avatar" style="background:${avatarColor(i)};width:50px;height:50px;font-size:18px;margin:0 auto 12px">${initials(m.name)}</div><div style="font-weight:700;font-size:15px;color:var(--txt);margin-bottom:2px">${m.name}</div><div style="color:var(--txt3);font-size:12px;margin-bottom:10px">${m.role||'No role'}</div>${m.email?`<div style="font-size:11px;color:var(--dim);margin-bottom:8px"> ${m.email}</div>`:''}
+ <div style="display:flex;justify-content:center;gap:10px;margin-bottom:10px"><span class="badge badge-teal">${taskCount} tasks</span><span class="badge badge-green">${m.avail}% available</span></div>${m.skills?`<div style="font-size:11px;color:var(--dim)">${m.skills}</div>`:''}
+ <button class="btn btn-danger btn-sm" style="margin-top:12px" onclick="deleteMember(${m.id})">Remove</button></div></div>`}).join('');
+ document.getElementById('d-team').textContent=DB.members.length;
+}
+
+function deleteMember(id){if(confirm('Remove this member?')){DB.members=DB.members.filter(m=>m.id!==id);renderTeam();toast(LOCALE==='ja'?'メンバーを削除しました':'Member removed')}}
+
+// STAKEHOLDERS 
+function addStakeholder(){
+ const name=document.getElementById('sh-name').value.trim();
+ if(!name)return toast('Name is required','error');
+ DB.stakeholders.push({id:uid('sh'),name,role:document.getElementById('sh-role').value,influence:document.getElementById('sh-inf').value,interest:document.getElementById('sh-int').value,engagement:document.getElementById('sh-eng').value,strategy:document.getElementById('sh-strat').value});
+ closeModal('modal-stakeholder');
+ clearFields(['sh-name','sh-role','sh-inf','sh-int','sh-eng','sh-strat']);
+ renderStakeholders();toast(LOCALE==='ja'?'ステークホルダーを追加しました':'Stakeholder added!');
+}
+
+function renderStakeholders(){
+ const body=document.getElementById('sh-body');
+ if(DB.stakeholders.length===0){body.innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:30px">${t('noStakeholders')}</td></tr>`;return}
+ const engColor={Unaware:'badge-gray',Resistant:'badge-red',Neutral:'badge-blue',Supportive:'badge-green',Leading:'badge-teal'};
+ const infColor={Low:'badge-gray',Medium:'badge-yellow',High:'badge-red'};
+ body.innerHTML=DB.stakeholders.map(s=>`<tr><td><strong style="color:var(--txt)">${s.name}</strong></td><td>${s.role}</td><td><span class="badge ${infColor[s.influence]}">${s.influence}</span></td><td><span class="badge ${infColor[s.interest]}">${s.interest}</span></td><td><span class="badge ${engColor[s.engagement]}">${s.engagement}</span></td><td style="max-width:200px;font-size:12px;color:var(--txt3)">${s.strategy||'—'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteSH(${s.id})">×</button></td></tr>`).join('');
+}
+
+function deleteSH(id){DB.stakeholders=DB.stakeholders.filter(s=>s.id!==id);renderStakeholders();toast(LOCALE==='ja'?'ステークホルダーを削除しました':'Stakeholder removed')}
+
+// CPM SCHEDULE 
+function addActivity(){
+ const name=document.getElementById('a-name').value.trim();
+ const dur=parseInt(document.getElementById('a-dur').value);
+ if(!name||!dur||dur<1)return toast('Name and duration required','error');
+ const predId=document.getElementById('a-pred').value||null;
+ DB.activities.push({id:uid('act'),name,duration:dur,predecessorId:predId?parseInt(predId):null,assigneeId:document.getElementById('a-assign').value,notes:document.getElementById('a-notes').value});
+ calcCPM();
+ closeModal('modal-activity');
+ clearFields(['a-name','a-dur','a-pred','a-assign','a-notes']);
+ renderSchedule();renderGantt();toast(LOCALE==='ja'?'アクティビティを追加しました':'Activity added!');
+}
+
+function calcCPM(){
+ if(DB.activities.length===0)return;
+ // Forward pass
+ DB.activities.forEach(a=>{
+ if(!a.predecessorId){a.es=0}
+ else{const p=DB.activities.find(x=>x.id===a.predecessorId);a.es=p?p.ef:0}
+ a.ef=a.es+a.duration;
+ });
+ const projEnd=Math.max(...DB.activities.map(a=>a.ef));
+ // Backward pass
+ const sorted=[...DB.activities].sort((a,b)=>b.ef-a.ef);
+ sorted.forEach(a=>{
+ const succs=DB.activities.filter(x=>x.predecessorId===a.id);
+ a.lf=succs.length?Math.min(...succs.map(s=>s.ls)):projEnd;
+ a.ls=a.lf-a.duration;
+ a.float=a.ls-a.es;
+ a.critical=a.float===0;
+ });
+}
+
+function renderSchedule(){
+ calcCPM();
+ const acts=DB.activities;
+ document.getElementById('cpm-total').textContent=acts.length;
+ if(acts.length>0){
+ document.getElementById('cpm-duration').textContent=Math.max(...acts.map(a=>a.ef));
+ document.getElementById('cpm-critical').textContent=acts.filter(a=>a.critical).length;
+ document.getElementById('cpm-float').textContent=Math.max(...acts.map(a=>a.float||0));
+ }
+ const body=document.getElementById('sched-body');
+ if(acts.length===0){body.innerHTML=`<tr><td colspan="10" style="text-align:center;color:var(--dim);padding:30px">${t('noActivities')}</td></tr>`;return}
+ body.innerHTML=acts.map(a=>{
+ const pred=DB.activities.find(x=>x.id===a.predecessorId);
+ return`<tr><td><strong style="color:var(--txt)">${a.name}</strong>${a.notes?`<br><span style="font-size:11px;color:var(--dim)">${a.notes}</span>`:''}</td><td><span style="font-family:'DM Mono',monospace">${a.duration}d</span></td><td>${pred?pred.name:'—'}</td><td><span style="font-family:'DM Mono',monospace;color:var(--blue)">${a.es??'—'}</span></td><td><span style="font-family:'DM Mono',monospace;color:var(--accent-teal)">${a.ef??'—'}</span></td><td><span style="font-family:'DM Mono',monospace;color:var(--accent-amber)">${a.ls??'—'}</span></td><td><span style="font-family:'DM Mono',monospace;color:var(--accent-gold)">${a.lf??'—'}</span></td><td><span style="font-family:'DM Mono',monospace;color:${a.critical?'var(--red)':'var(--green)'};font-weight:700">${a.float??'—'}</span></td><td><span class="badge ${a.critical?'badge-red':'badge-green'}">${a.critical?' Critical':' Flexible'}</span></td><td><button class="btn btn-danger btn-sm" onclick="deleteActivity(${a.id})">×</button></td></tr>`;
+ }).join('');
+}
+
+function deleteActivity(id){DB.activities=DB.activities.filter(a=>a.id!==id);calcCPM();renderSchedule();renderGantt();toast(LOCALE==='ja'?'アクティビティを削除しました':'Activity removed')}
+
+// GANTT 
+function renderGantt(){
+ calcCPM();
+ const wrap=document.getElementById('gantt-content');
+ if(DB.activities.length===0){wrap.innerHTML='<div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><h4>No activities yet</h4><p>Add activities in Schedule (CPM)</p></div>';return}
+ const maxDay=Math.max(...DB.activities.map(a=>a.ef));
+ let html=`<div class="gantt-days">`;
+ for(let d=0;d<=maxDay;d+=Math.max(1,Math.floor(maxDay/10)))html+=`<div class="gantt-day" style="flex:${Math.max(1,Math.floor(maxDay/10))}">D${d}</div>`;
+ html+=`</div>`;
+ DB.activities.forEach(a=>{
+ const left=(a.es/maxDay)*100;
+ const width=(a.duration/maxDay)*100;
+ html+=`<div class="gantt-row"><div class="gantt-label-col" title="${a.name}">${a.name}</div><div class="gantt-track"><div class="gantt-bar ${a.critical?'critical':'normal'}" style="left:${left}%;width:${width}%" title="ES:${a.es} EF:${a.ef} Float:${a.float}">${a.duration>2?a.name:''}
+ </div></div></div>`;
+ });
+ wrap.innerHTML=html;
+}
+
+// RISKS 
+function addRisk(){
+ const title=document.getElementById('r-title').value.trim();
+ const prob=parseInt(document.getElementById('r-prob').value)||3;
+ const imp=parseInt(document.getElementById('r-imp').value)||3;
+ if(!title)return toast('Risk title required','error');
+ DB.risks.push({id:uid('risk'),title,category:document.getElementById('r-cat').value,prob,impact:imp,score:prob*imp,owner:document.getElementById('r-owner').value,status:document.getElementById('r-status').value,mitigation:document.getElementById('r-mit').value,created:today()});
+ closeModal('modal-risk');
+ clearFields(['r-title','r-prob','r-imp','r-mit']);
+ renderRisks();updateTopbar();toast(LOCALE==='ja'?'リスクを追加しました':'Risk added!');
+}
+
+let riskChart=null;
+function renderRisks(){
+ const body=document.getElementById('risk-body');
+ if(DB.risks.length===0){body.innerHTML=`<tr><td colspan="10" style="text-align:center;color:var(--dim);padding:30px">${t('noRisks')}</td></tr>`;}
+ else{
+ const scoreColor=s=>s>=15?'badge-red':s>=8?'badge-yellow':'badge-green';
+ const statusColor={Open:'badge-red',Monitoring:'badge-yellow',Mitigated:'badge-teal',Closed:'badge-gray'};
+ const member=id=>DB.members.find(m=>m.id==id);
+ body.innerHTML=DB.risks.map(r=>`<tr><td style="font-family:'DM Mono',monospace;color:var(--dim)">R-${r.id}</td><td><strong style="color:var(--txt)">${r.title}</strong></td><td><span class="badge badge-blue">${r.category}</span></td><td style="text-align:center;font-family:'DM Mono',monospace">${r.prob}/5</td><td style="text-align:center;font-family:'DM Mono',monospace">${r.impact}/5</td><td><span class="badge ${scoreColor(r.score)}" style="font-family:'DM Mono',monospace">${r.score}</span></td><td><span class="badge ${statusColor[r.status]}">${r.status}</span></td><td style="font-size:12px">${member(r.owner)?member(r.owner).name:'—'}</td><td style="max-width:200px;font-size:12px;color:var(--txt3)">${r.mitigation||'—'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteRisk(${r.id})">×</button></td></tr>`).join('');
+ }
+ // Risk Chart
+ const cats=['Technical','Schedule','Budget','Resource','External','Scope'];
+ const catCounts=cats.map(c=>DB.risks.filter(r=>r.category===c).length);
+ if(riskChart)riskChart.destroy();
+ const ctx=document.getElementById('riskChart');
+ if(ctx&&DB.risks.length>0){
+ riskChart=new Chart(ctx,{type:'doughnut',data:{labels:cats,datasets:[{data:catCounts,backgroundColor:['#1d6fa4','#92400e','#b7570a','#0f766e','#c0392b','#1a6641'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#718096',font:{size:11,family:'BIZ UDPGothic'}}}}}});
+ }
+ // Risk matrix visual
+ document.getElementById('risk-matrix-wrap').innerHTML=`
+ <div style="display:flex;gap:4px;margin-bottom:4px;margin-left:30px">${[1,2,3,4,5].map(n=>`<div style="flex:1;text-align:center;font-size:10px;color:var(--dim)">I:${n}</div>`).join('')}
+ </div>${[5,4,3,2,1].map(p=>`<div style="display:flex;gap:4px;align-items:center;margin-bottom:4px"><div style="width:26px;font-size:10px;color:var(--dim);text-align:right;flex-shrink:0">P:${p}</div>${[1,2,3,4,5].map(i=>{const s=p*i;const cls=s>=15?'risk-high':s>=8?'risk-med':'risk-low';const count=DB.risks.filter(r=>r.prob===p&&r.impact===i).length;return`<div class="risk-cell ${cls}" style="flex:1">${count>0?count:''}</div>`}).join('')}
+ </div>`).join('')}
+ <div style="display:flex;gap:10px;margin-top:8px;font-size:11px"><span class="badge badge-green"> Low (1-7)</span><span class="badge badge-yellow"> Med (8-14)</span><span class="badge badge-red"> High (15-25)</span></div>`;
+ updateDashRisks();
+ document.getElementById('nb-risks').textContent=DB.risks.filter(r=>r.status==='Open').length;
+ document.getElementById('tb-risks').textContent=DB.risks.length;
+}
+
+function deleteRisk(id){if(confirm('Delete this risk?')){DB.risks=DB.risks.filter(r=>r.id!==id);renderRisks();toast(LOCALE==='ja'?'リスクを削除しました':'Risk removed')}}
+
+function updateDashRisks(){
+ const el=document.getElementById('dash-risks-list');
+ const open=DB.risks.filter(r=>r.status==='Open').sort((a,b)=>b.score-a.score).slice(0,4);
+ if(!open.length){el.innerHTML='<div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><p>No open risks</p></div>';return}
+ const sc=s=>s>=15?'badge-red':s>=8?'badge-yellow':'badge-green';
+ el.innerHTML=open.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;color:var(--txt)">${r.title}</span><span class="badge ${sc(r.score)}">Score ${r.score}</span></div>`).join('');
+}
+
+// ISSUES 
+function addIssue(){
+ const title=document.getElementById('i-title').value.trim();
+ if(!title)return toast('Title required','error');
+ DB.issues.push({id:uid('issue'),type:document.getElementById('i-type').value,title,priority:document.getElementById('i-pri').value,status:document.getElementById('i-status').value,assigneeId:document.getElementById('i-assign').value,desc:document.getElementById('i-desc').value,impact:document.getElementById('i-impact').value,date:document.getElementById('i-date').value||today()});
+ closeModal('modal-issue');
+ clearFields(['i-title','i-desc']);
+ renderIssues();updateTopbar();toast('Added!');
+}
+
+function renderIssues(){
+ const body=document.getElementById('issue-body');
+ if(!DB.issues.length){body.innerHTML=`<tr><td colspan="8" style="text-align:center;color:var(--dim);padding:30px">${t('noIssues')}</td></tr>`;return}
+ const priColor={Low:'badge-gray',Medium:'badge-blue',High:'badge-yellow',Critical:'badge-red'};
+ const statusColor={Open:'badge-red','In Progress':'badge-yellow',Resolved:'badge-teal',Closed:'badge-gray'};
+ const member=id=>DB.members.find(m=>m.id==id);
+ body.innerHTML=DB.issues.map(i=>`<tr><td style="font-family:'DM Mono',monospace;color:var(--dim)">${i.type==='change'?'CR':'IS'}-${i.id}</td><td><span class="badge ${i.type==='change'?'badge-teal':'badge-blue'}">${i.type==='change'?'Change':'Issue'}</span></td><td><strong style="color:var(--txt)">${i.title}</strong>${i.desc?`<br><span style="font-size:11px;color:var(--dim)">${i.desc.slice(0,60)}…</span>`:''}</td><td><span class="badge ${priColor[i.priority]}">${i.priority}</span></td><td><span class="badge ${statusColor[i.status]}">${i.status}</span></td><td style="font-size:12px">${member(i.assigneeId)?member(i.assigneeId).name:'—'}</td><td style="font-size:12px;color:var(--dim)">${i.date}</td><td><button class="btn btn-danger btn-sm" onclick="deleteIssue(${i.id})">×</button></td></tr>`).join('');
+ document.getElementById('nb-issues').textContent=DB.issues.filter(i=>i.status==='Open').length;
+ updateDashIssues();
+}
+
+function deleteIssue(id){if(confirm('Delete?')){DB.issues=DB.issues.filter(i=>i.id!==id);renderIssues();toast(LOCALE==='ja'?'削除しました':'Removed')}}
+
+function updateDashIssues(){
+ const el=document.getElementById('dash-issues-list');
+ const open=DB.issues.filter(i=>i.status==='Open').slice(0,4);
+ if(!open.length){el.innerHTML='<div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><p>No open issues</p></div>';return}
+ const pc={Critical:'badge-red',High:'badge-yellow',Medium:'badge-blue',Low:'badge-gray'};
+ el.innerHTML=open.map(i=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;color:var(--txt)">${i.title}</span><span class="badge ${pc[i.priority]}">${i.priority}</span></div>`).join('');
+}
+
+// BUDGET 
+function setBudget(){
+ const v=parseFloat(document.getElementById('total-budget-input').value);
+ if(!v||v<=0)return toast('Enter valid budget','error');
+ DB.totalBudget=v;
+ renderBudget();toast(LOCALE==='ja'?'予算を設定しました':'Budget set!');
+}
+
+function addBudgetItem(){
+ const desc=document.getElementById('b-desc').value.trim();
+ if(!desc)return toast('Description required','error');
+ DB.budgetItems.push({id:uid('bud'),category:document.getElementById('b-cat').value,desc,planned:parseFloat(document.getElementById('b-planned').value)||0,actual:parseFloat(document.getElementById('b-actual').value)||0,date:document.getElementById('b-date').value||today(),notes:document.getElementById('b-notes').value});
+ closeModal('modal-budget');
+ clearFields(['b-desc','b-planned','b-actual','b-notes']);
+ renderBudget();updateTopbar();toast(LOCALE==='ja'?'コスト項目を追加しました':'Cost item added!');
+}
+
+let spendChart=null;
+function renderBudget(){
+ const totalSpent=DB.budgetItems.reduce((s,i)=>s+i.actual,0);
+ const totalPlanned=DB.budgetItems.reduce((s,i)=>s+i.planned,0);
+ const remaining=DB.totalBudget-totalSpent;
+ const pct=DB.totalBudget>0?Math.round((totalSpent/DB.totalBudget)*100):0;
+ document.getElementById('bud-total').textContent=fmt$(DB.totalBudget);
+ document.getElementById('bud-spent').textContent=fmt$(totalSpent);
+ document.getElementById('bud-remain').textContent=fmt$(remaining);
+ document.getElementById('bud-pct').textContent=pct+'%';
+ if(document.getElementById('total-budget-input').value==='')document.getElementById('total-budget-input').value=DB.totalBudget||'';
+
+ const body=document.getElementById('budget-body');
+ if(!DB.budgetItems.length){body.innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:30px">${t('noCosts')}</td></tr>`;}
+ else{
+ body.innerHTML=DB.budgetItems.map(i=>{
+ const v=i.actual-i.planned;
+ const vc=v>0?'var(--red)':v<0?'var(--green)':'var(--dim)';
+ return`<tr><td><span class="badge badge-blue">${i.category}</span></td><td><strong style="color:var(--txt)">${i.desc}</strong>${i.notes?`<br><span style="font-size:11px;color:var(--dim)">${i.notes}</span>`:''}</td><td style="font-family:'DM Mono',monospace">${fmt$(i.planned)}</td><td style="font-family:'DM Mono',monospace">${fmt$(i.actual)}</td><td style="font-family:'DM Mono',monospace;color:${vc}">${v>=0?'+':''}${fmt$(v)}</td><td style="font-size:12px;color:var(--dim)">${i.date}</td><td><button class="btn btn-danger btn-sm" onclick="deleteBudgetItem(${i.id})">×</button></td></tr>`;
+ }).join('');
+ }
+
+ // Spend by category chart
+ const cats=['Labour','Equipment','Materials','Travel','Software','Consultancy','Other'];
+ const catVals=cats.map(c=>DB.budgetItems.filter(i=>i.category===c).reduce((s,i)=>s+i.actual,0));
+ if(spendChart)spendChart.destroy();
+ const ctx=document.getElementById('spendChart');
+ if(ctx){
+ spendChart=new Chart(ctx,{type:'bar',data:{labels:cats,datasets:[{label:'Actual Spend',data:catVals,backgroundColor:'rgba(15,118,110,.7)',borderRadius:4},{label:'Planned',data:cats.map(c=>DB.budgetItems.filter(i=>i.category===c).reduce((s,i)=>s+i.planned,0)),backgroundColor:'rgba(183,87,10,.4)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#718096',font:{size:11,family:'BIZ UDPGothic'}}}},scales:{x:{ticks:{color:'#718096'},grid:{color:'rgba(200,205,214,.6)'}},y:{ticks:{color:'#718096',callback:v=>'$'+v.toLocaleString()},grid:{color:'rgba(200,205,214,.6)'}}}}});
+ }
+
+ document.getElementById('tb-budget').textContent=fmt$(totalSpent);
+ document.getElementById('d-budget-pct').textContent=pct+'%';
+ document.getElementById('d-budget-used').textContent=`${fmt$(totalSpent)} of ${fmt$(DB.totalBudget)}`;
+}
+
+function deleteBudgetItem(id){if(confirm('Delete?')){DB.budgetItems=DB.budgetItems.filter(i=>i.id!==id);renderBudget();toast(LOCALE==='ja'?'削除しました':'Removed')}}
+
+// MEETINGS 
+function addMeeting(){
+ const title=document.getElementById('mt-title').value.trim();
+ if(!title)return toast('Title required','error');
+ DB.meetings.push({id:uid('meet'),title,date:document.getElementById('mt-date').value||today(),type:document.getElementById('mt-type').value,attendees:document.getElementById('mt-attend').value,notes:document.getElementById('mt-notes').value,actions:document.getElementById('mt-actions').value});
+ closeModal('modal-meeting');
+ clearFields(['mt-title','mt-date','mt-attend','mt-notes','mt-actions']);
+ renderMeetings();toast(LOCALE==='ja'?'会議を保存しました':'Meeting saved!');
+}
+
+function renderMeetings(){
+ const el=document.getElementById('meetings-list');
+ if(!DB.meetings.length){el.innerHTML='<div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><h4>No meetings recorded</h4><p>Log your first meeting</p></div>';return}
+ const typeColor={Status:'badge-blue','Status Update':'badge-blue',Planning:'badge-teal',Review:'badge-gold',Retrospective:'badge-gray',Kickoff:'badge-green',Other:'badge-gray'};
+ el.innerHTML=DB.meetings.slice().reverse().map(m=>`
+ <div class="card"><div class="card-header"><div style="display:flex;align-items:center;gap:10px"><span class="badge ${typeColor[m.type]||'badge-blue'}">${m.type}</span><span class="card-title">${m.title}</span></div><div style="display:flex;align-items:center;gap:10px"><span style="font-size:12px;color:var(--dim)"> ${m.date}</span><button class="btn btn-danger btn-sm" onclick="deleteMeeting(${m.id})">×</button></div></div><div class="card-body">${m.attendees?`<div style="margin-bottom:10px;font-size:12px"><strong style="color:var(--txt3)">Attendees:</strong> ${m.attendees}</div>`:''}
+ ${m.notes?`<div style="margin-bottom:12px"><strong style="color:var(--txt3);font-size:12px">Notes:</strong><div style="font-size:13px;color:var(--txt2);margin-top:4px;white-space:pre-wrap">${m.notes}</div></div>`:''}
+ ${m.actions?`<div><strong style="color:var(--accent-gold);font-size:12px"> Action Items:</strong><div style="margin-top:6px">${m.actions.split('\n').filter(a=>a.trim()).map(a=>`<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--accent-teal)">→</span><span style="font-size:13px;color:var(--txt2)">${a.trim().replace(/^[•\-]\s*/,'')}</span></div>`).join('')}</div></div>`:''}
+ </div></div>`).join('');
+}
+
+function deleteMeeting(id){if(confirm('Delete meeting?')){DB.meetings=DB.meetings.filter(m=>m.id!==id);renderMeetings();toast(LOCALE==='ja'?'削除しました':'Removed')}}
+
+// DOCUMENTS 
+function addDocument(){
+ const title=document.getElementById('doc-title').value.trim();
+ if(!title)return toast('Title required','error');
+ const member=DB.members.find(m=>m.id==document.getElementById('doc-author').value);
+ DB.documents.push({id:uid('doc'),title,type:document.getElementById('doc-type').value,version:document.getElementById('doc-ver').value||'v1.0',author:member?member.name:'',date:document.getElementById('doc-date').value||today(),status:document.getElementById('doc-status').value,desc:document.getElementById('doc-desc').value});
+ closeModal('modal-doc');
+ clearFields(['doc-title','doc-ver','doc-desc']);
+ renderDocuments();toast(LOCALE==='ja'?'ドキュメントを追加しました':'Document added!');
+}
+
+function renderDocuments(){
+ const grid=document.getElementById('docs-grid');
+ if(!DB.documents.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><h4>No documents</h4><p>Add project documents and links</p></div>';return}
+ const typeIcon={Plan:'',Report:'',Specification:'',Design:'',Contract:'',Other:''};
+ const statusColor={Draft:'badge-yellow','In Review':'badge-blue',Approved:'badge-green',Archived:'badge-gray'};
+ grid.innerHTML=DB.documents.map(d=>`<div class="card" style="margin:0"><div class="card-body"><div style="font-size:28px;margin-bottom:8px">${typeIcon[d.type]||''}</div><div style="font-weight:700;color:var(--txt);margin-bottom:4px">${d.title}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="badge badge-blue">${d.type}</span><span class="badge ${statusColor[d.status]}">${d.status}</span><span class="badge badge-gray">${d.version}</span></div>${d.author?`<div style="font-size:12px;color:var(--dim)"> ${d.author}</div>`:''}
+ <div style="font-size:12px;color:var(--dim);margin-top:2px"> ${d.date}</div>${d.desc?`<div style="font-size:12px;color:var(--txt3);margin-top:8px;word-break:break-word">${d.desc}</div>`:''}
+ <button class="btn btn-danger btn-sm" style="margin-top:12px;width:100%" onclick="deleteDoc(${d.id})">Remove</button></div></div>`).join('');
+}
+
+function deleteDoc(id){if(confirm('Remove document?')){DB.documents=DB.documents.filter(d=>d.id!==id);renderDocuments();toast(LOCALE==='ja'?'削除しました':'Removed')}}
+
+// STATUS REPORTS 
+function generateReport(){
+ calcCPM();
+ const totalTasks=DB.tasks.length;
+ const doneTasks=DB.tasks.filter(t=>t.status==='done').length;
+ const pct=totalTasks?Math.round((doneTasks/totalTasks)*100):0;
+ const totalSpent=DB.budgetItems.reduce((s,i)=>s+i.actual,0);
+ const budPct=DB.totalBudget>0?Math.round((totalSpent/DB.totalBudget)*100):0;
+ const openRisks=DB.risks.filter(r=>r.status==='Open');
+ const highRisks=openRisks.filter(r=>r.score>=15);
+ const openIssues=DB.issues.filter(i=>i.status==='Open');
+ const projDur=DB.activities.length?Math.max(...DB.activities.map(a=>a.ef)):0;
+ const health=highRisks.length>2||budPct>90||pct<20?'Red':highRisks.length>0||budPct>70?'Amber':'Green';
+ const healthColor={Green:'var(--green)',Amber:'var(--accent-gold)',Red:'var(--red)'}[health];
+
+ const report={id:uid('doc'),date:today(),health,pct,doneTasks,totalTasks,totalSpent,budPct,openRisks:openRisks.length,highRisks:highRisks.length,openIssues:openIssues.length,projDur};
+ DB.documents.unshift({...report,isReport:true});
+ renderStatusReports();
+ toast(LOCALE==='ja'?'ステータスレポートを生成しました':'Status report generated!');
+}
+
+function renderStatusReports(){
+ const el=document.getElementById('status-reports-list');
+ const reports=DB.documents.filter(d=>d.isReport);
+ if(!reports.length){el.innerHTML='<div class="empty"><div class="empty-icon" style="font-size:32px;opacity:.25;font-weight:700;color:var(--txt3);font-style:normal">--</div><h4>No reports generated</h4><p>Click "Generate Report" to create a snapshot</p></div>';return}
+ const hc={Green:'badge-green',Amber:'badge-yellow',Red:'badge-red'};
+ el.innerHTML=reports.map(r=>`<div class="card"><div class="card-header"><span class="card-title"> Status Report — ${r.date}</span><span class="badge ${hc[r.health]}"> ${r.health} Status</span></div><div class="card-body"><div class="grid-3" style="gap:12px"><div style="background:var(--surface2);border-radius:var(--r8);padding:14px;text-align:center"><div style="font-size:11px;color:var(--dim);margin-bottom:4px">TASK COMPLETION</div><div style="font-family:'Fraunces',serif;font-size:24px;font-weight:800;color:${r.pct>=70?'var(--green)':'var(--accent-gold)'}">${r.pct}%</div><div style="font-size:12px;color:var(--dim)">${r.doneTasks}/${r.totalTasks} tasks</div><div class="progress-bar-wrap" style="margin-top:8px"><div class="progress-bar ${r.pct>=70?'green':'gold'}" style="width:${r.pct}%"></div></div></div><div style="background:var(--surface2);border-radius:var(--r8);padding:14px;text-align:center"><div style="font-size:11px;color:var(--dim);margin-bottom:4px">BUDGET USED</div><div style="font-family:'Fraunces',serif;font-size:24px;font-weight:800;color:${r.budPct>80?'var(--red)':'var(--txt)'}">${r.budPct}%</div><div style="font-size:12px;color:var(--dim)">${fmt$(r.totalSpent)} spent</div><div class="progress-bar-wrap" style="margin-top:8px"><div class="progress-bar ${r.budPct>80?'rose':'teal'}" style="width:${Math.min(r.budPct,100)}%"></div></div></div><div style="background:var(--surface2);border-radius:var(--r8);padding:14px;text-align:center"><div style="font-size:11px;color:var(--dim);margin-bottom:4px">PROJECT DURATION</div><div style="font-family:'Fraunces',serif;font-size:24px;font-weight:800;color:var(--accent-teal)">${r.projDur}</div><div style="font-size:12px;color:var(--dim)">days on critical path</div></div></div><div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><span class="badge badge-red"> ${r.openRisks} open risks (${r.highRisks} high)</span><span class="badge badge-yellow"> ${r.openIssues} open issues</span></div></div></div>`).join('');
+}
+
+// DASHBOARD 
+let taskChart=null,budgetChart=null;
+function renderDashboard(){
+ const total=DB.tasks.length;
+ const done=DB.tasks.filter(t=>t.status==='done').length;
+ const pct=total?Math.round((done/total)*100):0;
+ const highRisks=DB.risks.filter(r=>r.status==='Open'&&r.score>=15).length;
+ const critIssues=DB.issues.filter(i=>i.status==='Open'&&i.priority==='Critical').length;
+ const spent=DB.budgetItems.reduce((s,i)=>s+i.actual,0);
+ const budPct=DB.totalBudget>0?Math.round((spent/DB.totalBudget)*100):0;
+
+ document.getElementById('d-tasks').textContent=total;
+ document.getElementById('d-done').textContent=done;
+ document.getElementById('d-done-pct').textContent=pct+'%'+(LOCALE==='ja'?' 完了':' done');
+ document.getElementById('d-risks').textContent=DB.risks.filter(r=>r.status==='Open').length;
+ document.getElementById('d-risks-high').textContent=highRisks+' '+t('highPriority');
+ document.getElementById('d-budget-pct').textContent=budPct+'%';
+ document.getElementById('d-budget-used').textContent=`${fmt$(spent)} of ${fmt$(DB.totalBudget)}`;
+ document.getElementById('d-team').textContent=DB.members.length;
+ document.getElementById('d-issues').textContent=DB.issues.filter(i=>i.status==='Open').length;
+ document.getElementById('d-issues-crit').textContent=critIssues+' '+t('criticalLabel');
+
+ // Task chart
+ const statuses=['todo','inprogress','review','done'];
+ const statusLabels=['To Do','In Progress','In Review','Done'];
+ const taskCounts=statuses.map(s=>DB.tasks.filter(t=>t.status===s).length);
+ if(taskChart)taskChart.destroy();
+ const tc=document.getElementById('taskChart');
+ if(tc){taskChart=new Chart(tc,{type:'doughnut',data:{labels:statusLabels,datasets:[{data:taskCounts,backgroundColor:['#94a3b8','#1d6fa4','#b7570a','#1a6641'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#718096',font:{size:11,family:'BIZ UDPGothic'}}}}}})}
+
+ // Budget chart
+ const spent2=DB.budgetItems.reduce((s,i)=>s+i.actual,0);
+ const rem=Math.max(0,DB.totalBudget-spent2);
+ if(budgetChart)budgetChart.destroy();
+ const bc=document.getElementById('budgetChart');
+ if(bc){budgetChart=new Chart(bc,{type:'doughnut',data:{labels:['Spent','Remaining'],datasets:[{data:[spent2,rem],backgroundColor:['#c0392b','#0f766e'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#718096',font:{size:11,family:'BIZ UDPGothic'}}}}}})}
+
+ updateDashRisks();
+ updateDashIssues();
+}
+
+// TOPBAR 
+function updateTopbar(){
+ document.getElementById('tb-tasks').textContent=DB.tasks.length;
+ document.getElementById('tb-risks').textContent=DB.risks.length;
+ const spent=DB.budgetItems.reduce((s,i)=>s+i.actual,0);
+ document.getElementById('tb-budget').textContent=fmt$(spent);
+ document.getElementById('nb-tasks').textContent=DB.tasks.length;
+}
+
+function updateTopbar2(){
+ const pn=document.getElementById('proj-name').value;
+ document.title=(pn?pn+' — ':'')+'ProjectCommand';
+}
+
+// EXPORT PDF 
+function exportReport(){
+ generateReport();
+ const el=document.getElementById('page-status');
+ el.style.display='block';
+ const opt={margin:10,filename:`project-report-${today()}.pdf`,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#0d1117'},jsPDF:{orientation:'portrait',unit:'mm',format:'a4'}};
+ html2pdf().set(opt).from(el).save().then(()=>toast('PDF exported!'));
+}
+
+// HELPERS 
+function clearFields(ids){ids.forEach(id=>{const el=document.getElementById(id);if(el)el.value=''})}
+
+// DRILLDOWN ENGINE 
+function drilldown(type){
+ const modal=document.getElementById('modal-drilldown');
+ const title=document.getElementById('dd-title');
+ const body=document.getElementById('dd-body');
+ body.innerHTML='';
+
+ const priColor={Low:'badge-gray',Medium:'badge-blue',High:'badge-yellow',Critical:'badge-red'};
+ const statusColor={todo:'badge-gray',inprogress:'badge-blue',review:'badge-yellow',done:'badge-green'};
+ const statusLabel={todo:'To Do',inprogress:'In Progress',review:'In Review',done:'Done'};
+ const member=id=>DB.members.find(m=>m.id==id);
+ const fmt$n=n=>fmtCurrency(n);
+
+ if(type==='all-tasks'){
+ title.textContent=' All Tasks — Full Breakdown';
+ const byStatus={todo:[],inprogress:[],review:[],done:[]};
+ DB.tasks.forEach(t=>(byStatus[t.status]||[]).push(t));
+ const byAssignee={};
+ DB.tasks.forEach(t=>{const name=member(t.assigneeId)?.name||'Unassigned';byAssignee[name]=(byAssignee[name]||0)+1});
+ const byPri={Critical:0,High:0,Medium:0,Low:0};
+ DB.tasks.forEach(t=>byPri[t.priority]=(byPri[t.priority]||0)+1);
+ const done=DB.tasks.filter(t=>t.status==='done').length;
+ const pct=DB.tasks.length?Math.round(done/DB.tasks.length*100):0;
+
+ body.innerHTML=`
+ <div class="summary-row"><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-gold)">${DB.tasks.length}</div><div class="summary-box-label">Total Tasks</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-lime)">${done}</div><div class="summary-box-label">Completed (${pct}%)</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--red)">${DB.tasks.filter(t=>t.priority==='Critical').length}</div><div class="summary-box-label">Critical Priority</div></div></div><div class="drill-section"><div class="drill-section-title">Tasks by Status</div>${Object.entries(byStatus).map(([s,arr])=>{
+ const pct2=DB.tasks.length?Math.round(arr.length/DB.tasks.length*100):0;
+ const col={todo:'#484f58',inprogress:'#58a6ff',review:'#f0b429',done:'#3fb950'}[s];
+ return`<div class="drill-row"><div class="drill-label">${statusLabel[s]}</div><div class="drill-bar-wrap"><div class="drill-bar" style="width:${pct2}%;background:${col}"></div></div><div class="drill-val">${arr.length} tasks</div><div class="drill-badge-col"><span class="badge" style="background:${col}22;color:${col}">${pct2}%</span></div></div>`
+ }).join('')}
+ </div><div class="drill-section"><div class="drill-section-title">Tasks by Team Member</div>${Object.entries(byAssignee).sort((a,b)=>b[1]-a[1]).map(([name,count])=>{
+ const pct2=DB.tasks.length?Math.round(count/DB.tasks.length*100):0;
+ return`<div class="drill-row"><div class="drill-label"> ${name}</div><div class="drill-bar-wrap"><div class="drill-bar" style="width:${pct2}%;background:var(--accent-teal)"></div></div><div class="drill-val">${count} tasks</div><div class="drill-badge-col"><span class="badge badge-teal">${pct2}%</span></div></div>`
+ }).join('')}
+ </div><div class="drill-section"><div class="drill-section-title">Tasks by Priority</div>${Object.entries(byPri).map(([p,count])=>{
+ const pct2=DB.tasks.length?Math.round(count/DB.tasks.length*100):0;
+ const col={Critical:'#f85149',High:'#f0b429',Medium:'#58a6ff',Low:'#484f58'}[p];
+ return`<div class="drill-row"><div class="drill-label">${p}</div><div class="drill-bar-wrap"><div class="drill-bar" style="width:${pct2}%;background:${col}"></div></div><div class="drill-val">${count} tasks</div><div class="drill-badge-col"><span class="badge" style="background:${col}22;color:${col}">${pct2}%</span></div></div>`
+ }).join('')}
+ </div>`;
+ }
+
+ else if(type==='done-tasks'){
+ title.textContent=' Completed Tasks';
+ const done=DB.tasks.filter(t=>t.status==='done');
+ const byMember={};
+ done.forEach(t=>{const name=member(t.assigneeId)?.name||'Unassigned';byMember[name]=(byMember[name]||[]);byMember[name].push(t)});
+ body.innerHTML=`
+ <div class="summary-row"><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-lime)">${done.length}</div><div class="summary-box-label">Completed</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--txt)">${DB.tasks.length-done.length}</div><div class="summary-box-label">Remaining</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-gold)">${DB.tasks.length?Math.round(done.length/DB.tasks.length*100):0}%</div><div class="summary-box-label">Completion Rate</div></div></div><div class="drill-section"><div class="drill-section-title">Completed by Team Member</div>${Object.entries(byMember).sort((a,b)=>b[1].length-a[1].length).map(([name,tasks])=>`<div class="drill-row"><div class="drill-label"> ${name}</div><div class="drill-bar-wrap"><div class="drill-bar" style="width:${done.length?Math.round(tasks.length/done.length*100):0}%;background:var(--accent-lime)"></div></div><div class="drill-val">${tasks.length} done</div></div>`
+ ).join('')}
+ </div><div class="drill-section"><div class="drill-section-title">Completed Task List</div>${done.map(t=>`<div class="drill-row"><div style="flex:1"><div style="font-weight:600;color:var(--txt);font-size:13px"> ${t.title}</div><div style="font-size:11px;color:var(--dim)">${t.category||'General'} · ${member(t.assigneeId)?.name||'Unassigned'}</div></div><span class="badge ${priColor[t.priority]}">${t.priority}</span></div>`).join('')}
+ </div>`;
+ }
+
+ else if(type==='budget-detail'){
+ title.textContent=' Budget Deep Dive';
+ const totalSpent=DB.budgetItems.reduce((s,i)=>s+i.actual,0);
+ const totalPlanned=DB.budgetItems.reduce((s,i)=>s+i.planned,0);
+ const remaining=Math.max(0,DB.totalBudget-totalSpent);
+ const overBudget=DB.budgetItems.filter(i=>i.actual>i.planned);
+ // Group by category
+ const cats={};
+ DB.budgetItems.forEach(i=>{if(!cats[i.category])cats[i.category]={planned:0,actual:0,items:[]};cats[i.category].planned+=i.planned;cats[i.category].actual+=i.actual;cats[i.category].items.push(i)});
+
+ body.innerHTML=`
+ <div class="summary-row"><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-gold)">${fmt$n(DB.totalBudget)}</div><div class="summary-box-label">Total Budget</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--red)">${fmt$n(totalSpent)}</div><div class="summary-box-label">Actual Spend</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-lime)">${fmt$n(remaining)}</div><div class="summary-box-label">Remaining</div></div></div><div style="background:var(--surface2);border-radius:var(--r8);padding:12px;margin-bottom:16px"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:6px"><span>Budget consumed</span><span style="color:var(--txt);font-weight:700">${DB.totalBudget?Math.round(totalSpent/DB.totalBudget*100):0}%</span></div><div class="progress-bar-wrap" style="height:14px"><div class="progress-bar ${totalSpent/DB.totalBudget>.8?'rose':'teal'}" style="width:${DB.totalBudget?Math.min(100,Math.round(totalSpent/DB.totalBudget*100)):0}%"></div></div></div><div class="drill-section"><div class="drill-section-title">Spend by Category (Actual vs Planned)</div>${Object.entries(cats).sort((a,b)=>b[1].actual-a[1].actual).map(([cat,d])=>{
+ const pct2=totalSpent?Math.round(d.actual/totalSpent*100):0;
+ const over=d.actual>d.planned;
+ return`<div class="drill-row"><div class="drill-label"> ${cat}</div><div style="flex:1"><div class="drill-bar-wrap" style="margin-bottom:3px"><div class="drill-bar" style="width:${totalSpent?Math.round(d.actual/totalSpent*100):0}%;background:${over?'var(--red)':'var(--accent-teal)'}"></div></div><div style="font-size:10px;color:var(--dim)">Planned: ${fmt$n(d.planned)}</div></div><div class="drill-val">${fmt$n(d.actual)}</div><div class="drill-badge-col"><span class="badge ${over?'badge-red':'badge-green'}">${over?'Over':'Under'}</span></div></div>`
+ }).join('')}
+ </div><div class="drill-section"><div class="drill-section-title">Top Cost Items (by Actual Spend)</div>${[...DB.budgetItems].sort((a,b)=>b.actual-a.actual).slice(0,8).map(i=>{
+ const v=i.actual-i.planned;
+ return`<div class="drill-row"><div style="flex:1"><div style="font-weight:600;color:var(--txt);font-size:13px">${i.desc}</div><div style="font-size:11px;color:var(--dim)">${i.category} · Planned: ${fmt$n(i.planned)}</div></div><div style="text-align:right"><div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--txt)">${fmt$n(i.actual)}</div><div style="font-size:11px;color:${v>0?'var(--red)':'var(--green)'}">${v>=0?'+':''}${fmt$n(v)}</div></div></div>`
+ }).join('')}
+ </div>${overBudget.length?`<div class="drill-section"><div class="drill-section-title" style="color:var(--red)"> Over-Budget Items</div>${overBudget.map(i=>`<div class="drill-row"><div style="flex:1"><div style="font-weight:600;color:var(--red);font-size:13px">${i.desc}</div><div style="font-size:11px;color:var(--dim)">${i.category}</div></div><div style="text-align:right"><div style="font-family:'DM Mono',monospace;color:var(--red)">${fmt$n(i.actual)}</div><div style="font-size:11px;color:var(--dim)">planned ${fmt$n(i.planned)}</div></div></div>`).join('')}
+ </div>`:''}`;
+ }
+
+ else if(type==='open-risks'){
+ title.textContent=' Risk Register — Detailed View';
+ const open=DB.risks.filter(r=>r.status==='Open'||r.status==='Monitoring').sort((a,b)=>b.score-a.score);
+ const high=open.filter(r=>r.score>=15);
+ const med=open.filter(r=>r.score>=8&&r.score<15);
+ const low=open.filter(r=>r.score<8);
+ const scColor=s=>s>=15?'var(--red)':s>=8?'var(--accent-gold)':'var(--green)';
+ const scBadge=s=>s>=15?'badge-red':s>=8?'badge-yellow':'badge-green';
+ const scLabel=s=>s>=15?'HIGH':'MED';
+
+ body.innerHTML=`
+ <div class="summary-row"><div class="summary-box"><div class="summary-box-val" style="color:var(--red)">${high.length}</div><div class="summary-box-label">High Risk (≥15)</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-gold)">${med.length}</div><div class="summary-box-label">Medium Risk (8-14)</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-lime)">${low.length}</div><div class="summary-box-label">Low Risk (&lt;8)</div></div></div><div class="drill-section"><div class="drill-section-title">Risk Exposure (Score = Probability × Impact)</div>${open.map(r=>`<div class="drill-row"><div style="flex:1"><div style="font-weight:600;color:var(--txt);font-size:13px">${r.title}</div><div style="font-size:11px;color:var(--dim)">${r.category} · P:${r.prob} × I:${r.impact} · ${r.status}</div>${r.mitigation?`<div style="font-size:11px;color:var(--txt3);margin-top:3px">↳ ${r.mitigation.slice(0,80)}…</div>`:''}
+ </div><div style="text-align:right;min-width:60px"><div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:800;color:${scColor(r.score)}">${r.score}</div><span class="badge ${scBadge(r.score)}">${scLabel(r.score)}</span></div></div>`).join('')}
+ </div>`;
+ }
+
+ else if(type==='open-issues'){
+ title.textContent=' Issues & Changes — Detailed View';
+ const open=DB.issues.filter(i=>i.status==='Open'||i.status==='In Progress');
+ const issues=open.filter(i=>i.type==='issue');
+ const changes=open.filter(i=>i.type==='change');
+ const byPriority={Critical:[],High:[],Medium:[],Low:[]};
+ open.forEach(i=>byPriority[i.priority]?.push(i));
+
+ body.innerHTML=`
+ <div class="summary-row"><div class="summary-box"><div class="summary-box-val" style="color:var(--red)">${open.length}</div><div class="summary-box-label">Total Open</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--blue)">${issues.length}</div><div class="summary-box-label">Issues</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-teal)">${changes.length}</div><div class="summary-box-label">Change Requests</div></div></div><div class="drill-section"><div class="drill-section-title">By Priority</div>${Object.entries(byPriority).map(([p,arr])=>{
+ const col={Critical:'var(--red)',High:'var(--accent-gold)',Medium:'var(--blue)',Low:'var(--dim)'}[p];
+ return`<div class="drill-row"><div class="drill-label">${p}</div><div class="drill-bar-wrap"><div class="drill-bar" style="width:${open.length?Math.round(arr.length/open.length*100):0}%;background:${col}"></div></div><div class="drill-val">${arr.length} items</div></div>`
+ }).join('')}
+ </div><div class="drill-section"><div class="drill-section-title">All Open Items</div>${open.map(i=>`<div class="drill-row"><div style="flex:1"><div style="font-weight:600;color:var(--txt);font-size:13px">${i.title}</div><div style="font-size:11px;color:var(--dim)">${i.type==='change'?'Change Request':'Issue'} · ${i.date} · ${member(i.assigneeId)?.name||'Unassigned'}</div>${i.desc?`<div style="font-size:11px;color:var(--txt3);margin-top:2px">${i.desc.slice(0,100)}</div>`:''}
+ </div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="badge ${priColor[i.priority]}">${i.priority}</span><span class="badge ${i.type==='change'?'badge-teal':'badge-blue'}">${i.status}</span></div></div>`).join('')}
+ </div>`;
+ }
+
+ else if(type==='team-tasks'){
+ title.textContent=' Team Workload Breakdown';
+ body.innerHTML=`
+ <div class="summary-row"><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-teal)">${DB.members.length}</div><div class="summary-box-label">Team Members</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-gold)">${DB.tasks.length}</div><div class="summary-box-label">Total Tasks</div></div><div class="summary-box"><div class="summary-box-val" style="color:var(--accent-lime)">${DB.members.length?Math.round(DB.tasks.length/DB.members.length):0}</div><div class="summary-box-label">Avg Tasks/Member</div></div></div>${DB.members.map((m,idx)=>{
+ const mTasks=DB.tasks.filter(t=>t.assigneeId==m.id);
+ const mDone=mTasks.filter(t=>t.status==='done').length;
+ const mip=mTasks.filter(t=>t.status==='inprogress').length;
+ const col=AVATAR_COLORS[idx%AVATAR_COLORS.length];
+ return`<div class="drill-section"><div class="drill-section-title" style="display:flex;align-items:center;gap:8px"><span class="avatar" style="background:${col};width:20px;height:20px;font-size:10px">${initials(m.name)}</span>${m.name} — ${m.role}
+ <span class="badge badge-teal" style="margin-left:auto">${mTasks.length} tasks</span></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px"><div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px;text-align:center"><div style="font-weight:700;color:var(--accent-lime)">${mDone}</div><div style="font-size:10px;color:var(--dim)">Done</div></div><div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px;text-align:center"><div style="font-weight:700;color:var(--blue)">${mip}</div><div style="font-size:10px;color:var(--dim)">In Progress</div></div><div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px;text-align:center"><div style="font-weight:700;color:var(--dim)">${mTasks.filter(t=>t.status==='todo').length}</div><div style="font-size:10px;color:var(--dim)">To Do</div></div></div>${mTasks.length?mTasks.map(t=>`<div class="drill-row"><div style="flex:1;font-size:13px;color:var(--txt2)">${t.title}</div><span class="badge ${statusColor[t.status]}">${statusLabel[t.status]}</span><span class="badge ${priColor[t.priority]}" style="margin-left:4px">${t.priority}</span></div>`).join(''):`<div style="color:var(--dim);font-size:12px;text-align:center;padding:10px">No tasks assigned</div>`}
+ </div>`
+ }).join('')}`;
+ }
+
+ else if(type==='task-status-chart'){
+ title.textContent=' Task Status Deep Dive';
+ const statuses=['todo','inprogress','review','done'];
+ const labels={todo:'To Do',inprogress:'In Progress',review:'In Review',done:'Done'};
+ const colors={todo:'#484f58',inprogress:'#58a6ff',review:'#f0b429',done:'#3fb950'};
+ const byCategory={};
+ DB.tasks.forEach(t=>{const c=t.category||'General';if(!byCategory[c])byCategory[c]={todo:0,inprogress:0,review:0,done:0};byCategory[c][t.status]=(byCategory[c][t.status]||0)+1});
+ const overdue=DB.tasks.filter(t=>t.due&&t.due<today()&&t.status!=='done');
+
+ body.innerHTML=`
+ <div class="summary-row">${statuses.map(s=>{const c=DB.tasks.filter(t=>t.status===s).length;return`<div class="summary-box" style="border-top:3px solid ${colors[s]}"><div class="summary-box-val">${c}</div><div class="summary-box-label">${labels[s]}</div></div>`}).join('')}
+ </div><div class="drill-section"><div class="drill-section-title">Tasks by Category</div>${Object.entries(byCategory).sort((a,b)=>Object.values(b[1]).reduce((x,y)=>x+y,0)-Object.values(a[1]).reduce((x,y)=>x+y,0)).map(([cat,counts])=>{
+ const total=Object.values(counts).reduce((a,b)=>a+b,0);
+ return`<div class="drill-row" style="flex-wrap:wrap;gap:6px"><div class="drill-label" style="font-weight:600;color:var(--txt)">${cat} <span style="color:var(--dim);font-weight:400">(${total})</span></div><div style="flex:1;display:flex;gap:4px;min-width:200px">${statuses.map(s=>counts[s]?`<div style="flex:${counts[s]};background:${colors[s]};border-radius:4px;height:24px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">${counts[s]}</div>`:'').join('')}
+ </div></div>`
+ }).join('')}
+ </div>${overdue.length?`<div class="drill-section"><div class="drill-section-title" style="color:var(--red)">⏰ Overdue Tasks (${overdue.length})</div>${overdue.map(t=>`<div class="drill-row"><div style="flex:1"><div style="font-weight:600;color:var(--red)">${t.title}</div><div style="font-size:11px;color:var(--dim)">Due: ${t.due} · ${member(t.assigneeId)?.name||'Unassigned'}</div></div><span class="badge badge-red">${t.priority}</span></div>`).join('')}
+ </div>`:'<div style="color:var(--accent-lime);font-size:13px;text-align:center;padding:10px"> No overdue tasks!</div>'}`;
+ }
+
+ modal.classList.add('open');
+}
+
+// SAMPLE DATA 
+function loadSampleData(){
+ if(DB.tasks.length>0&&!confirm('This will replace all current data with sample data. Continue?'))return;
+
+ // Reset
+ Object.assign(DB,{tasks:[],members:[],stakeholders:[],activities:[],risks:[],issues:[],budgetItems:[],meetings:[],documents:[],totalBudget:0,nextId:{task:1,member:1,sh:1,act:1,risk:1,issue:1,bud:1,meet:1,doc:1}});
+
+ // Project name
+ document.getElementById('proj-name').value=LOCALE==='ja'?'ERPシステム導入プロジェクト':'ERP System Implementation';
+
+ // Members
+ const members=[
+ {name:'Sarah Chen',role:'Project Manager',email:'sarah@company.com',avail:100,skills:'PMP, Agile, Risk Management'},
+ {name:'James Okafor',role:'Lead Developer',email:'james@company.com',avail:100,skills:'React, Node.js, SQL'},
+ {name:'Priya Nair',role:'Business Analyst',email:'priya@company.com',avail:80,skills:'Requirements, UAT, BPMN'},
+ {name:'Luca Bianchi',role:'UX Designer',email:'luca@company.com',avail:60,skills:'Figma, User Research'},
+ {name:'Aiko Tanaka',role:'QA Engineer',email:'aiko@company.com',avail:100,skills:'Selenium, Test Plans'},
+ ];
+ members.forEach(m=>{DB.members.push({id:uid('member'),...m})});
+ const [sarah,james,priya,luca,aiko]=DB.members;
+
+ // Tasks
+ const tasks=[
+ {title:'Define project scope & charter',assigneeId:sarah.id,priority:'Critical',status:'done',due:'2026-03-15',category:'Initiation',desc:'Complete project charter and get sponsor approval'},
+ {title:'Stakeholder kick-off meeting',assigneeId:sarah.id,priority:'High',status:'done',due:'2026-03-20',category:'Initiation',desc:'Introduce project to all stakeholders'},
+ {title:'Gather business requirements',assigneeId:priya.id,priority:'High',status:'done',due:'2026-04-01',category:'Planning',desc:'Conduct workshops with all departments'},
+ {title:'Design system architecture',assigneeId:james.id,priority:'High',status:'done',due:'2026-04-10',category:'Design',desc:'Define tech stack and architecture'},
+ {title:'Create UI wireframes',assigneeId:luca.id,priority:'Medium',status:'done',due:'2026-04-15',category:'Design',desc:'Wireframes for all key modules'},
+ {title:'Set up development environment',assigneeId:james.id,priority:'High',status:'done',due:'2026-04-05',category:'Development',desc:'CI/CD pipeline, repos, staging env'},
+ {title:'Develop user authentication module',assigneeId:james.id,priority:'High',status:'inprogress',due:'2026-04-25',category:'Development',desc:'SSO + role-based access control'},
+ {title:'Build inventory management module',assigneeId:james.id,priority:'High',status:'inprogress',due:'2026-05-10',category:'Development',desc:'Core inventory CRUD and reporting'},
+ {title:'Design ERP dashboard UI',assigneeId:luca.id,priority:'Medium',status:'inprogress',due:'2026-04-28',category:'Design',desc:'Main dashboard with KPI widgets'},
+ {title:'Write test plan',assigneeId:aiko.id,priority:'High',status:'inprogress',due:'2026-04-22',category:'QA',desc:'Define test cases for all modules'},
+ {title:'Develop finance module',assigneeId:james.id,priority:'High',status:'todo',due:'2026-05-20',category:'Development',desc:'AP, AR, GL integration'},
+ {title:'HR module development',assigneeId:james.id,priority:'Medium',status:'todo',due:'2026-05-30',category:'Development',desc:'Employee, payroll, leave management'},
+ {title:'Data migration planning',assigneeId:priya.id,priority:'Critical',status:'todo',due:'2026-05-15',category:'Migration',desc:'Map legacy data to new schema'},
+ {title:'Integration testing',assigneeId:aiko.id,priority:'High',status:'todo',due:'2026-06-05',category:'QA',desc:'Full end-to-end integration test'},
+ {title:'User Acceptance Testing (UAT)',assigneeId:priya.id,priority:'High',status:'todo',due:'2026-06-20',category:'QA',desc:'Business users validate all workflows'},
+ {title:'Staff training program',assigneeId:sarah.id,priority:'Medium',status:'todo',due:'2026-07-01',category:'Training',desc:'Train 80 users across 4 departments'},
+ {title:'Data migration execution',assigneeId:james.id,priority:'Critical',status:'todo',due:'2026-07-10',category:'Migration',desc:'Migrate 5 years of historical data'},
+ {title:'Go-live preparation',assigneeId:sarah.id,priority:'Critical',status:'todo',due:'2026-07-20',category:'Deployment',desc:'Cutover plan, rollback procedure'},
+ {title:'Production deployment',assigneeId:james.id,priority:'Critical',status:'todo',due:'2026-07-25',category:'Deployment',desc:'Deploy to production environment'},
+ {title:'Post go-live support',assigneeId:aiko.id,priority:'High',status:'todo',due:'2026-08-25',category:'Support',desc:'30-day hypercare period'},
+ ];
+ tasks.forEach(t=>DB.tasks.push({id:uid('task'),created:'2026-03-01',...t}));
+
+ // CPM Activities
+ const acts=[
+ {name:'Project Initiation',duration:10,predecessorId:null},
+ {name:'Requirements Gathering',duration:15,predecessorId:1},
+ {name:'System Architecture',duration:10,predecessorId:2},
+ {name:'UI/UX Design',duration:14,predecessorId:2},
+ {name:'Dev Environment Setup',duration:5,predecessorId:3},
+ {name:'Auth Module Dev',duration:10,predecessorId:5},
+ {name:'Inventory Module Dev',duration:20,predecessorId:5},
+ {name:'Finance Module Dev',duration:20,predecessorId:5},
+ {name:'HR Module Dev',duration:15,predecessorId:5},
+ {name:'Frontend Development',duration:25,predecessorId:4},
+ {name:'Integration Testing',duration:15,predecessorId:7},
+ {name:'UAT',duration:10,predecessorId:11},
+ {name:'Data Migration',duration:12,predecessorId:12},
+ {name:'Staff Training',duration:10,predecessorId:12},
+ {name:'Go-Live',duration:3,predecessorId:13},
+ {name:'Post Go-Live Support',duration:30,predecessorId:15},
+ ];
+ acts.forEach((a,i)=>{
+ const predAct=a.predecessorId?DB.activities.find(x=>x.id===a.predecessorId)||DB.activities[a.predecessorId-1]:null;
+ DB.activities.push({id:uid('act'),assigneeId:james.id,notes:'',name:a.name,duration:a.duration,predecessorId:predAct?predAct.id:null});
+ });
+ calcCPM();
+
+ // Stakeholders
+ const stakeholders=[
+ {name:'Michael Torres',role:'CEO / Project Sponsor',influence:'High',interest:'High',engagement:'Supportive',strategy:'Monthly executive briefing. Focus on ROI and strategic alignment. Escalate critical issues immediately.'},
+ {name:'Linda Park',role:'CFO',influence:'High',interest:'High',engagement:'Supportive',strategy:'Weekly budget reviews. Provide detailed cost-benefit analysis. Involve in budget change approvals.'},
+ {name:'Tom Bradley',role:'Head of Operations',influence:'High',interest:'High',engagement:'Leading',strategy:'Key champion. Involve in all key decisions. Use as change ambassador within operations team.'},
+ {name:'Rachel Kim',role:'IT Director',influence:'High',interest:'High',engagement:'Supportive',strategy:'Technical ally. Weekly syncs on infrastructure and security requirements.'},
+ {name:'Dave Nguyen',role:'HR Manager',influence:'Medium',interest:'High',engagement:'Neutral',strategy:'Manage concerns about data privacy. Involve in HR module UAT. Address workforce change fears.'},
+ {name:'Sandra Lee',role:'Finance Manager',influence:'Medium',interest:'High',engagement:'Resistant',strategy:'Resistance due to workflow changes. Schedule 1:1 demos. Involve early in finance module design.'},
+ {name:'External Auditors',role:'Compliance/Audit',influence:'Medium',interest:'Low',engagement:'Unaware',strategy:'Brief on data security and audit trail features before go-live. Provide compliance documentation.'},
+ ];
+ stakeholders.forEach(s=>DB.stakeholders.push({id:uid('sh'),...s}));
+
+ // Risks
+ const risks=[
+ {title:'Key developer unavailability',category:'Resource',prob:3,impact:5,score:15,status:'Open',mitigation:'Cross-train team members. Identify backup contractors. Document all code thoroughly.',created:'2026-03-15'},
+ {title:'Scope creep from business users',category:'Scope',prob:4,impact:4,score:16,status:'Monitoring',mitigation:'Strict change control process. Formal sign-off on requirements. Weekly scope reviews.',created:'2026-03-15'},
+ {title:'Data migration quality issues',category:'Technical',prob:3,impact:5,score:15,status:'Open',mitigation:'Run 3 full migration rehearsals. Automated data validation scripts. Rollback plan in place.',created:'2026-04-01'},
+ {title:'User adoption resistance',category:'External',prob:4,impact:3,score:12,status:'Open',mitigation:'Early user involvement. Comprehensive training program. Change management communication plan.',created:'2026-04-01'},
+ {title:'Integration failures with legacy systems',category:'Technical',prob:3,impact:4,score:12,status:'Monitoring',mitigation:'Build integration adapters early. Extensive API testing. Legacy system documentation review.',created:'2026-04-10'},
+ {title:'Budget overrun',category:'Budget',prob:2,impact:5,score:10,status:'Open',mitigation:'Weekly budget tracking. 10% contingency reserve. Formal approval for any changes >$5,000.',created:'2026-03-20'},
+ {title:'Go-live date slip',category:'Schedule',prob:3,impact:4,score:12,status:'Monitoring',mitigation:'Critical path monitoring. Weekly schedule review. Identify tasks for fast-tracking if needed.',created:'2026-03-20'},
+ {title:'Vendor support delays',category:'External',prob:2,impact:3,score:6,status:'Open',mitigation:'Escalation contact at vendor. SLA agreement in contract. Alternative vendor identified.',created:'2026-04-05'},
+ ];
+ risks.forEach(r=>DB.risks.push({id:uid('risk'),owner:james.id,...r}));
+
+ // Issues
+ const issues=[
+ {type:'issue',title:'Legacy HR system API not documented',priority:'Critical',status:'In Progress',assigneeId:james.id,desc:'The legacy HR system has no API documentation. Need vendor support to reverse-engineer endpoints.',impact:'High',date:'2026-04-12'},
+ {type:'issue',title:'UAT environment performance degradation',priority:'High',status:'Open',assigneeId:aiko.id,desc:'Test environment running 40% slower than expected. Likely memory configuration issue.',impact:'Medium',date:'2026-04-18'},
+ {type:'change',title:'Add mobile app support to scope',priority:'High',status:'Open',assigneeId:sarah.id,desc:'CEO has requested native mobile app alongside web. Not in original scope. Requires impact assessment.',impact:'High',date:'2026-04-15'},
+ {type:'issue',title:'Finance module tax calculation mismatch',priority:'High',status:'Open',assigneeId:james.id,desc:'Tax rounding logic differs from legacy system output. Affects ~3% of transactions.',impact:'High',date:'2026-04-19'},
+ {type:'change',title:'Add Japanese language localisation',priority:'Medium',status:'In Progress',assigneeId:priya.id,desc:'Tokyo office requires full Japanese UI. i18n framework needs to be implemented before frontend freeze.',impact:'Medium',date:'2026-04-10'},
+ {type:'issue',title:'SSO integration failing with Azure AD',priority:'Critical',status:'Resolved',assigneeId:james.id,desc:'OAuth token refresh loop discovered in testing. Patched in build 2.1.4.',impact:'High',date:'2026-04-08'},
+ ];
+ issues.forEach(i=>DB.issues.push({id:uid('issue'),...i}));
+
+ // Budget
+ DB.totalBudget=450000;
+ const budgetItems=[
+ {category:'Labour',desc:'Project Manager (6 months)',planned:60000,actual:52000,date:'2026-03-01',notes:'Sarah Chen'},
+ {category:'Labour',desc:'Lead Developer (6 months)',planned:90000,actual:75000,date:'2026-03-01',notes:'James Okafor'},
+ {category:'Labour',desc:'Business Analyst (6 months)',planned:54000,actual:48000,date:'2026-03-01',notes:'Priya Nair'},
+ {category:'Labour',desc:'UX Designer (4 months)',planned:36000,actual:28000,date:'2026-03-01',notes:'Luca Bianchi'},
+ {category:'Labour',desc:'QA Engineer (4 months)',planned:36000,actual:20000,date:'2026-03-01',notes:'Aiko Tanaka'},
+ {category:'Software',desc:'ERP Platform License',planned:80000,actual:80000,date:'2026-03-10',notes:'Annual enterprise license'},
+ {category:'Software',desc:'Development Tools & CI/CD',planned:8000,actual:7200,date:'2026-03-15',notes:'GitHub, Jira, Figma, AWS'},
+ {category:'Equipment',desc:'Development servers & hardware',planned:15000,actual:14500,date:'2026-03-20',notes:'AWS EC2 reserved instances'},
+ {category:'Consultancy',desc:'Security audit (external)',planned:12000,actual:0,date:'2026-06-01',notes:'Scheduled pre-go-live'},
+ {category:'Training',desc:'Staff training program',planned:18000,actual:0,date:'2026-07-01',notes:'80 users, 3 departments'},
+ {category:'Travel',desc:'On-site workshops & UAT sessions',planned:8000,actual:4200,date:'2026-04-01',notes:'4 on-site visits'},
+ {category:'Other',desc:'Contingency reserve (10%)',planned:33000,actual:0,date:'2026-03-01',notes:'Board approved contingency'},
+ ];
+ budgetItems.forEach(b=>DB.budgetItems.push({id:uid('bud'),...b}));
+
+ // Meetings
+ const meetings=[
+ {title:'Project Kickoff',date:'2026-03-18',type:'Kickoff',attendees:'Sarah Chen, Michael Torres, Linda Park, Tom Bradley, Rachel Kim, James Okafor, Priya Nair',notes:'Project officially kicked off. Sponsor confirmed budget and timeline. All stakeholders aligned on scope.\n\nKey decisions:\n- Go-live target: July 25, 2026\n- Weekly steering committee every Monday\n- Change control board to be established',actions:'Sarah to distribute project charter by EOW\nPriya to schedule requirements workshops for all departments\nJames to set up development environment by March 25\nSarah to create project SharePoint site'},
+ {title:'Sprint 1 Review',date:'2026-04-05',type:'Review',attendees:'Sarah Chen, James Okafor, Priya Nair, Luca Bianchi, Aiko Tanaka',notes:'Sprint 1 completed. Requirements gathering 90% done. Architecture design approved by IT Director.\n\nCompleted:\n- Project charter\n- Stakeholder register\n- System architecture document\n- Development environment setup\n\nBlocked:\n- Legacy HR API documentation still pending from vendor',actions:'James to follow up with vendor on HR API docs\nPriya to finalise remaining requirements for finance module\nLuca to present wireframes to business users by April 10\nAiko to draft test plan by April 22'},
+ {title:'Steering Committee #2',date:'2026-04-14',type:'Status Update',attendees:'Sarah Chen, Michael Torres, Linda Park, Tom Bradley',notes:'Reported 18% complete against 20% target — slightly behind plan.\n\nBudget: $268,900 committed of $450,000 (59.8% of budget, 18% of work — attention needed)\n\nRisks escalated: Mobile app change request from CEO requires urgent decision as it will impact timeline and budget.',actions:'Michael Torres to decide on mobile app request by April 21\nLinda Park to approve additional $50K contingency if mobile approved\nSarah to produce impact assessment for mobile app by April 18\nTom Bradley to nominate UAT lead from operations by April 20'},
+ {title:'Daily Standup — Auth Module Issue',date:'2026-04-08',type:'Other',attendees:'James Okafor, Aiko Tanaka, Sarah Chen',notes:'Azure AD SSO integration failing. James identified root cause as OAuth token refresh loop in the middleware.',actions:'James to deploy fix to build 2.1.4 by end of day\nAiko to rerun auth test suite after fix\nSarah to notify Rachel Kim (IT Director) of resolution'},
+ ];
+ meetings.forEach(m=>DB.meetings.push({id:uid('meet'),...m}));
+
+ // Documents
+ const documents=[
+ {title:'Project Charter',type:'Plan',version:'v1.2',author:'Sarah Chen',date:'2026-03-18',status:'Approved',desc:'Defines project objectives, scope, deliverables, budget, and governance structure. Signed by CEO.',isReport:false},
+ {title:'Business Requirements Document',type:'Specification',version:'v2.0',author:'Priya Nair',date:'2026-04-03',status:'Approved',desc:'Complete functional and non-functional requirements for all ERP modules. 142 pages.',isReport:false},
+ {title:'System Architecture Design',type:'Design',version:'v1.1',author:'James Okafor',date:'2026-04-10',status:'Approved',desc:'Technical architecture including microservices design, database schema, API contracts, and security model.',isReport:false},
+ {title:'UI/UX Wireframes',type:'Design',version:'v1.3',author:'Luca Bianchi',date:'2026-04-15',status:'In Review',desc:'High-fidelity wireframes for Dashboard, Inventory, Finance, and HR modules. Figma link: figma.com/erp-design',isReport:false},
+ {title:'Test Plan',type:'Plan',version:'v1.0',author:'Aiko Tanaka',date:'2026-04-22',status:'Draft',desc:'Comprehensive test strategy covering unit, integration, UAT, performance, and security testing.',isReport:false},
+ {title:'Data Migration Plan',type:'Plan',version:'v0.5',author:'Priya Nair',date:'2026-04-20',status:'Draft',desc:'Migration strategy for 5 years of historical data from legacy systems. Includes data mapping, validation rules, and rollback procedures.',isReport:false},
+ {title:'ERP Vendor Contract',type:'Contract',version:'v1.0',author:'Linda Park',date:'2026-03-10',status:'Approved',desc:'3-year enterprise license agreement with support SLA. Annual value $80,000. Renewal date: March 2029.',isReport:false},
+ ];
+ documents.forEach(d=>DB.documents.push({id:uid('doc'),...d}));
+
+ // Refresh all
+ renderDashboard();
+ renderKanban();
+ renderSchedule();
+ renderGantt();
+ renderTeam();
+ renderStakeholders();
+ renderRisks();
+ renderIssues();
+ renderBudget();
+ renderMeetings();
+ renderDocuments();
+ updateTopbar();
+ nav('dashboard');
+ toast(' Sample project loaded — ERP System Implementation!');
+}
+
+// INIT 
+document.getElementById('i-date').value=today();
+document.getElementById('b-date').value=today();
+document.getElementById('mt-date').value=today();
+document.getElementById('doc-date').value=today();
+renderDashboard();
+</script>
+</body>
+</html>
